@@ -75,6 +75,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
                     <!-- Redirect URI -->
                     <v-input
+                        v-if="!form.enableDeviceFlow"
                         v-model="form.redirect"
                         :label="__('Redirect URI')"
                         :required="true"
@@ -122,6 +123,55 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                                           )
                                         : __(
                                               "Public clients cannot keep secrets secure (suitable for SPA and mobile apps).",
+                                          )
+                                }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Device Flow Switch -->
+                    <div class="space-y-3">
+                        <v-switch
+                            v-model="form.enableDeviceFlow"
+                            :label="__('Device Authorization Flow')"
+                            :error="errors.enableDeviceFlow"
+                            :disabled="
+                                loading || form.confidential || item?.id
+                                    ? true
+                                    : false
+                            "
+                        />
+
+                        <!-- Switch Description -->
+                        <div
+                            :class="[
+                                'flex items-start space-x-3 text-sm rounded-lg p-3 border transition-colors duration-200',
+                                form.enableDeviceFlow
+                                    ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
+                                    : 'bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700',
+                            ]"
+                        >
+                            <svg
+                                class="w-4 h-4 text-blue-500 dark:text-blue-400 mt-0.5 flex-shrink-0"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
+                            </svg>
+                            <span>
+                                {{
+                                    form.enableDeviceFlow
+                                        ? __(
+                                              "Enabled: use this when your app runs on a device where typing or opening a browser is difficult, such as a TV, console, printer, or IoT device. The device shows a code; the user enters it on another device where they are already signed in to approve access.",
+                                          )
+                                        : __(
+                                              "Enable this only if your app needs users to sign in on a device with limited input or no convenient browser (for example, a TV or console). Users will enter a code on another device to approve access. Leave it off for websites and mobile apps with a normal sign-in screen.",
                                           )
                                 }}
                             </span>
@@ -326,7 +376,7 @@ import VModal from "@/components/VModal.vue";
 import VInput from "@/components/VInput.vue";
 import VSwitch from "@/components/VSwitch.vue";
 import VButton from "@/components/VButton.vue";
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 import { usePage } from "@inertiajs/vue3";
 
 const page = usePage();
@@ -342,14 +392,37 @@ const form = ref({
     name: "",
     redirect: "",
     confidential: false, // Default to true for better security
+    enableDeviceFlow: false,
 });
 const errors = ref({});
 const client = ref({});
 const loading = ref(false);
 
 const isFormValid = computed(() => {
-    return form.value.name.trim() && form.value.redirect.trim();
+    return (
+        form.value.name.trim() &&
+        (form.value.enableDeviceFlow || form.value.redirect?.trim())
+    );
 });
+
+watch(
+    () => form.value.confidential,
+    (confidential) => {
+        if (confidential) {
+            form.value.enableDeviceFlow = false;
+        }
+    },
+);
+
+watch(
+    () => form.value.enableDeviceFlow,
+    (enabled) => {
+        if (enabled) {
+            form.value.redirect = null;
+            delete errors.value.redirect;
+        }
+    },
+);
 
 const close = () => {
     clean();
@@ -363,6 +436,7 @@ const clean = () => {
         name: "",
         redirect: "",
         confidential: false,
+        enableDeviceFlow: false,
     };
     loading.value = false;
 };
@@ -373,7 +447,8 @@ const open = () => {
     if (props.item?.id) {
         form.value.name = props.item.name;
         form.value.redirect = props.item.redirect;
-        form.value.confidencial = props.item.confidencial;
+        form.value.confidential = props.item.confidential;
+        form.value.enableDeviceFlow = props.item.enableDeviceFlow;
     }
 
     dialog.value = true;

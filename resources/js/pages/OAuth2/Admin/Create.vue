@@ -131,48 +131,50 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
                     <!-- Device Flow Switch -->
                     <div class="space-y-3">
-                        <div class="space-y-3">
-                            <v-switch
-                                v-model="form.enableDeviceFlow"
-                                :label="__('Device Authorization Flow')"
-                                :error="errors.enableDeviceFlow"
-                                :disabled="loading || form.confidential || item?.id ? true : false"
-                            />
+                        <v-switch
+                            v-model="form.enableDeviceFlow"
+                            :label="__('Device Authorization Flow')"
+                            :error="errors.enableDeviceFlow"
+                            :disabled="
+                                loading || form.confidential || item?.id
+                                    ? true
+                                    : false
+                            "
+                        />
 
-                            <!-- Switch Description -->
-                            <div
-                                :class="[
-                                    'flex items-start space-x-3 text-sm rounded-lg p-3 border transition-colors duration-200',
-                                    form.enableDeviceFlow
-                                        ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
-                                        : 'bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700',
-                                ]"
+                        <!-- Switch Description -->
+                        <div
+                            :class="[
+                                'flex items-start space-x-3 text-sm rounded-lg p-3 border transition-colors duration-200',
+                                form.enableDeviceFlow
+                                    ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
+                                    : 'bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700',
+                            ]"
+                        >
+                            <svg
+                                class="w-4 h-4 text-blue-500 dark:text-blue-400 mt-0.5 flex-shrink-0"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
                             >
-                                <svg
-                                    class="w-4 h-4 text-blue-500 dark:text-blue-400 mt-0.5 flex-shrink-0"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                                    />
-                                </svg>
-                                <span>
-                                    {{
-                                        form.enableDeviceFlow
-                                            ? __(
-                                                  "Enabled: use this when your app runs on a device where typing or opening a browser is difficult, such as a TV, console, printer, or IoT device. The device shows a code; the user enters it on another device where they are already signed in to approve access.",
-                                              )
-                                            : __(
-                                                  "Enable this only if your app needs users to sign in on a device with limited input or no convenient browser (for example, a TV or console). Users will enter a code on another device to approve access. Leave it off for websites and mobile apps with a normal sign-in screen.",
-                                              )
-                                    }}
-                                </span>
-                            </div>
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
+                            </svg>
+                            <span>
+                                {{
+                                    form.enableDeviceFlow
+                                        ? __(
+                                              "Enabled: use this when your app runs on a device where typing or opening a browser is difficult, such as a TV, console, printer, or IoT device. The device shows a code; the user enters it on another device where they are already signed in to approve access.",
+                                          )
+                                        : __(
+                                              "Enable this only if your app needs users to sign in on a device with limited input or no convenient browser (for example, a TV or console). Users will enter a code on another device to approve access. Leave it off for websites and mobile apps with a normal sign-in screen.",
+                                          )
+                                }}
+                            </span>
                         </div>
                     </div>
                 </div>

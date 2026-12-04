@@ -73,7 +73,7 @@ class ClientController extends WebController
      */
     public function store(StoreRequest $request)
     {
-        $client = $this->oauthClientService->createClientForUser($request);
+        $client = $this->oauthClientService->createClientForUser($request->toArray());
 
         return $this->showOne($client, ClientTransformer::class, 201);
     }

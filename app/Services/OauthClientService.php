@@ -173,28 +173,50 @@ final class OauthClientService
         return $user->oauthApps()->where('revoked', false)->where('private', false)->orderBy('created_at');
     }
 
+
+    /**
+     * Create a new client
+     * @param array $data
+     * @param bool $private
+     * @return Client
+     */
+    public function createNewClient(array $data, bool $private = true)
+    {
+        $enableDeviceFlow = (bool) ($data['enableDeviceFlow'] ?? false);
+
+        // Device Flow applications must use public clients.
+        $confidential = $enableDeviceFlow
+            ? false
+            : (bool) ($data['confidential'] ?? true);
+
+        $redirectUris = array_values(array_filter(
+            array_map('trim', explode(',', $data['redirect'] ?? ''))
+        ));
+
+        $client = $this->createAuthorizationCodeGrantClient(
+            $data['name'],
+            $redirectUris,
+            $confidential,
+            auth()->user(),
+            $enableDeviceFlow,
+            $private
+        );
+
+        // Configure client credentials and OpenID Connect.
+        $client->secret = $client->plainSecret;
+        $client->openid_connect_configuration = route('openid.discovery');
+
+        return $client->makeVisible('secret');
+    }
+
     /**
      * Create clients for user
      * @param \Illuminate\Http\Request $request
      * @return \App\Models\OAuth\Client
      */
-    public function createClientForUser(Request $request): Client
+    public function createClientForUser(array $data): Client
     {
-        $user = $request->user();
-
-        $client = $this->createAuthorizationCodeGrantClient(
-            $request->name,
-            array_map('trim', explode(',', $request->redirect)),
-            (bool) $request->input('confidential', true),
-            $user,
-            false,
-            false
-        );
-
-        $client->secret = $client->plainSecret;
-        $client->openid_connect_configuration = route('openid.discovery');
-
-        return $client->makeVisible('secret');
+        return $this->createNewClient($data, false);
     }
 
     /**
@@ -269,31 +291,7 @@ final class OauthClientService
      */
     public function createClientForAdmin(array $data)
     {
-        $enableDeviceFlow = (bool) ($data['enableDeviceFlow'] ?? false);
-
-        // Device Flow applications must use public clients.
-        $confidential = $enableDeviceFlow
-            ? false
-            : (bool) ($data['confidential'] ?? true);
-
-        $redirectUris = array_values(array_filter(
-            array_map('trim', explode(',', $data['redirect'] ?? ''))
-        ));
-
-        $client = $this->createAuthorizationCodeGrantClient(
-            $data['name'],
-            $redirectUris,
-            $confidential,
-            auth()->user(),
-            $enableDeviceFlow,
-            true
-        );
-
-        // Configure client credentials and OpenID Connect.
-        $client->secret = $client->plainSecret;
-        $client->openid_connect_configuration = route('openid.discovery');
-
-        return $client->makeVisible('secret');
+        return $this->createNewClient($data, true);
     }
 
     /**
