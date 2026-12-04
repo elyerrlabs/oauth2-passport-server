@@ -6,8 +6,11 @@ Antes de integrar el flujo de autorización de dispositivos, registra tu aplicac
 
 Abre el panel de administración del servidor Oauth2 Passport:
 
-**URL de registro de clientes:**  
+**URL de registro de clientes administrativos:**  
 https://server.domain.com/admin/clients
+
+**URL de registro de clientes de desarrollador:**
+https://server.domain.com/oauth/clients
 
 Crea un cliente OAuth y configúralo como **Cliente público**.
 

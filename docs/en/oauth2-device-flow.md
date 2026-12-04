@@ -6,8 +6,11 @@ Before integrating the Device Authorization Flow, you must register your applica
 
 Open the Oauth2 Passport server administration panel:
 
-**Client registration URL:**  
+**Client registration URL admin:**  
 https://server.domain.com/admin/clients
+
+**Developer client registration URL:**
+https://server.domain.com/oauth/clients
 
 Create a new OAuth client and configure it as a **Public Client**.
 
