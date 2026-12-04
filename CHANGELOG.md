@@ -37,7 +37,9 @@ The format is based on [Keep a Changelog], and this project adheres to Semantic 
 - Added device code generation, user code verification, and user authorization approval/denial.
 - Added authorization status handling, including pending, approved, denied, expired, and invalid requests.
 - Added UUID support for user identification in device authorization records.
-- Added English, Spanish, and French translations.s
+- Added English, Spanish, and French translations.
+- Added Spanish and English documentation for the OAuth 2.0 Device Authorization Flow and its Python integration example.
+- add searchable list view for available scopes in the developer panel
 
 ---
 
