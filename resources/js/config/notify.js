@@ -1,7 +1,7 @@
 import { Notyf } from "notyf";
 
 const notyf = new Notyf({
-  duration: 5000,
+  duration: 10000,
   ripple: true,
   dismissible: true,
   position: {
