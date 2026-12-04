@@ -26,7 +26,7 @@ namespace App\Http\Requests\Client;
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
- 
+
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreRequest extends FormRequest
@@ -49,23 +49,26 @@ class StoreRequest extends FormRequest
         return [
             'name' => 'required|max:191',
             'redirect' => [
-                'required',
+                'required_if:enableDeviceFlow,false',
                 function ($attribute, $value, $fail) {
                     $urls = explode(',', $value);
-                    foreach ($urls as $url) {
-                        $url = trim($url);
-                        if (!preg_match('/^(https?:\/\/)/i', $url)) {
-                            $fail(__(
-                                'Each URL in :attribute must start with http or https. invalid url :value',
-                                ['attribute' => $attribute, 'value' => $url]
-                            ));
-                            break;
+
+                    if ((bool) $this->input('enableDeviceFlow', false) == false) {
+                        foreach ($urls as $url) {
+                            $url = trim($url);
+                            if (!preg_match('/^(https?:\/\/)/i', $url)) {
+                                $fail(__(
+                                    'Each URL in :attribute must start with http or https. invalid url :value',
+                                    ['attribute' => $attribute, 'value' => $url]
+                                ));
+                                break;
+                            }
                         }
                     }
-
                 }
             ],
             'confidential' => 'boolean',
+            'enableDeviceFlow' => 'boolean',
         ];
     }
 }

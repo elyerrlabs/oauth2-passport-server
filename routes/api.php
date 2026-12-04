@@ -25,10 +25,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+use App\Http\Controllers\Api\Public\CountriesController;
 use App\Http\Controllers\Api\Public\LocaleController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\Public\CountriesController;
 use Laravel\Passport\Http\Controllers\AccessTokenController;
+use Laravel\Passport\Http\Controllers\DeviceCodeController;
 
 Route:: as('api.')->group(function () {
 
@@ -42,6 +43,10 @@ Route:: as('api.')->group(function () {
     ], function () {
         Route::post('/token', [AccessTokenController::class, 'issueToken'])
             ->name('passport.token');
+
+
+        Route::post('/device/code', [DeviceCodeController::class, '__invoke'])
+            ->name('device.code');
     });
 
     Route::group([

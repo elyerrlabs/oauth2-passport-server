@@ -123,6 +123,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                                 >
                                     {{ client.name }}
                                 </div>
+                                <div
+                                    v-if="client.created_by"
+                                    class="text-xs text-gray-500 dark:text-gray-400"
+                                >
+                                    {{ client.created_by.name || client.created_by.email }}
+                                </div>
+                                <div
+                                    v-if="client.created_by?.name && client.created_by?.email"
+                                    class="text-xs text-gray-500 dark:text-gray-400"
+                                >
+                                    {{ client.created_by.email }}
+                                </div>
+                                <div
+                                    v-else-if="!client.created_by"
+                                    class="text-xs text-gray-500 dark:text-gray-400"
+                                >
+                                    {{ __("System") }}
+                                </div>
                             </div>
                         </div>
                     </td>
@@ -175,29 +193,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                                         ? __("With secret")
                                         : __("No secret")
                                 }}
-                            </div>
-                        </div>
-                    </td>
-
-                    <td class="px-6 py-4 whitespace-nowrap">
-                        <div
-                            class="flex items-center text-sm text-gray-900 dark:text-gray-100"
-                        >
-                            <i
-                                class="mdi mdi-account text-gray-400 dark:text-gray-500 mr-2"
-                            ></i>
-                            <div>
-                                <div>
-                                    {{
-                                        client.created_by?.email || __("System")
-                                    }}
-                                </div>
-                                <div
-                                    v-if="client.created_by?.name"
-                                    class="text-xs text-gray-500 dark:text-gray-400"
-                                >
-                                    {{ client.created_by.name }}
-                                </div>
                             </div>
                         </div>
                     </td>
@@ -276,14 +271,13 @@ const search = useForm({
 });
 
 const columns = ref([
-    { name: "name", label: "Client Name", align: "left" },
+    { name: "name", label: "Client / Created By", align: "left" },
     { name: "created", label: "Created Date", align: "left" },
     {
         name: "confidential",
         label: "Confidential",
         align: "center",
     },
-    { name: "created_by", label: "Created By", align: "left" },
     { name: "grant_types", label: "Grant Types", align: "left" },
     { name: "actions", label: "Actions", align: "right" },
 ]);
@@ -372,6 +366,7 @@ const getGrantIcon = (grant) => {
         client_credentials: "mdi-account-key",
         implicit: "mdi-flash",
         refresh_token: "mdi-autorenew",
+        "urn:ietf:params:oauth:grant-type:device_code": "mdi-tablet",
     };
     return `mdi ${icons[grant] || "mdi-cog"}`;
 };
@@ -388,6 +383,8 @@ const getGrantColor = (grant) => {
             "bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800",
         refresh_token:
             "bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-800",
+        "urn:ietf:params:oauth:grant-type:device_code":
+            "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800",
     };
     return (
         colors[grant] ||
@@ -404,6 +401,7 @@ const getGrantDescription = (grant) => {
             "Client Credentials Flow - for machine-to-machine authentication",
         implicit: "Implicit Flow - for single-page applications (legacy)",
         refresh_token: "Refresh Token - for obtaining new access tokens",
+        "urn:ietf:params:oauth:grant-type:device_code": "Device Code Flow - for devices with limited input",
     };
     return descriptions[grant] || "OAuth 2.0 Grant Type";
 };

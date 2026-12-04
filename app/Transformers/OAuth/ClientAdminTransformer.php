@@ -27,11 +27,12 @@ namespace App\Transformers\OAuth;
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-use App\Models\OAuth\Client; 
+use App\Models\OAuth\Client;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use League\Fractal\TransformerAbstract;
 
 class ClientAdminTransformer extends TransformerAbstract
-{ 
+{
     /**
      * List of resources to automatically include
      *
@@ -62,6 +63,7 @@ class ClientAdminTransformer extends TransformerAbstract
             "name" => $client->name,
             "secret" => $client->plainSecret ?: $client->secret,
             "confidential" => $client->secret ? true : false,
+            "enable_device_flow" => $client->enable_device_flow,
             "provider" => $client->provider,
             "created_by" => [
                 'name' => $client->owner->name ?? null,

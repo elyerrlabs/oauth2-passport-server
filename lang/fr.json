@@ -1066,5 +1066,22 @@
   "lang.en": "Anglais",
   "lang.fr": "Français",
   "translations.errors.fields_in_use": "Les champs de traduction suivants sont déjà utilisés : :fields.",
-  "translations.errors.fields_are_empty": "Les champs de traduction suivants sont obligatoires : :fields."
+  "translations.errors.fields_are_empty": "Les champs de traduction suivants sont obligatoires : :fields.",
+  "Device Authorization Flow": "Fluxe d’autorisation de l’appareil",
+  "Device Authorization Flow allows users to authorize applications on devices with limited input capabilities.": "Le flux d’autorisation de l’appareil permet aux utilisateurs d’autoriser des applications sur des appareils disposant de capacités de saisie limitées.",
+  "Enable this only if your app needs users to sign in on a device with limited input or no convenient browser (for example, a TV or console). Users will enter a code on another device to approve access. Leave it off for websites and mobile apps with a normal sign-in screen.": "Activez cette option uniquement si votre application nécessite que les utilisateurs se connectent sur un appareil disposant de capacités de saisie limitées ou ne possédant pas de navigateur pratique (par exemple, un téléviseur ou une console). Les utilisateurs saisiront un code sur un autre appareil pour autoriser l’accès. Laissez cette option désactivée pour les sites web et les applications mobiles disposant d’un écran de connexion classique.",
+  "Enabled: use this when your app runs on a device where typing or opening a browser is difficult, such as a TV, console, printer, or IoT device. The device shows a code; the user enters it on another device where they are already signed in to approve access.": "Activé : utilisez cette option lorsque votre application fonctionne sur un appareil où la saisie de texte ou l’ouverture d’un navigateur est difficile, comme un téléviseur, une console, une imprimante ou un appareil IoT. L’appareil affiche un code que l’utilisateur saisit sur un autre appareil, sur lequel il est déjà connecté, afin d’autoriser l’accès.",
+  "Device Authorization": "Autorisation de l’appareil",
+  "Enter your device code": "Saisissez votre code d’appareil",
+  "Device code": "Code d’appareil",
+  "Device Authorization Request": "Demande d’autorisation de l’appareil",
+  "Requested Permissions": "Autorisations demandées",
+  "Authorize Device": "Autoriser l’appareil",
+  "Only authorize devices that you recognize and trust. You can revoke access later from your account settings.": "N’autorisez que les appareils que vous reconnaissez et auxquels vous faites confiance. Vous pourrez révoquer leur accès ultérieurement depuis les paramètres de votre compte.",
+  "authorization-approved": "Autorisation accordée avec succès. Vous pouvez fermer cette page et retourner à votre appareil.",
+  "authorization-denied": "Autorisation refusée. Vous pouvez fermer cette page et retourner à votre appareil.",
+  "authorization-expired": "L’autorisation a expiré. Vous pouvez fermer cette page et retourner à votre appareil.",
+  "authorization-invalid": "La demande d’autorisation n’est pas valide. Vous pouvez fermer cette page et retourner à votre appareil.",
+  "authorization-pending": "Autorisation en attente. Veuillez patienter et ne fermez pas cette page avant la fin du processus d’autorisation.",
+  "authorization-error": "Une erreur est survenue lors du processus d’autorisation. Vous pouvez fermer cette page et retourner à votre appareil."
 }

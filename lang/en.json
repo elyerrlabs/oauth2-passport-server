@@ -1066,5 +1066,11 @@
   "lang.en": "Ingles",
   "lang.fr": "Francés",
   "translations.errors.fields_in_use": "The following translation fields are already in use: :fields.",
-  "translations.errors.fields_are_empty": "The following translation fields are required: :fields."
+  "translations.errors.fields_are_empty": "The following translation fields are required: :fields.",
+  "authorization-approved": "Authorization approved successfully. You can close this page and return to your device.",
+  "authorization-denied": "Authorization denied. You can close this page and return to your device.",
+  "authorization-expired": "Authorization expired. You can close this page and return to your device.",
+  "authorization-invalid": "Invalid authorization request. You can close this page and return to your device.",
+  "authorization-pending": "Authorization pending. Please wait and do not close this page until the authorization is complete.",
+  "authorization-error": "An error occurred during the authorization process. You can close this page and return to your device."
 }

@@ -87,6 +87,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                                     >
                                         {{ client.name }}
                                     </div>
+                                    <div
+                                        v-if="client.created_by"
+                                        class="text-xs text-gray-500 dark:text-gray-400"
+                                    >
+                                        {{ client.created_by.name || client.created_by.email }}
+                                    </div>
+                                    <div
+                                        v-if="client.created_by?.name && client.created_by?.email"
+                                        class="text-xs text-gray-500 dark:text-gray-400"
+                                    >
+                                        {{ client.created_by.email }}
+                                    </div>
+                                    <div
+                                        v-else-if="!client.created_by"
+                                        class="text-xs text-gray-500 dark:text-gray-400"
+                                    >
+                                        {{ __("System") }}
+                                    </div>
                                 </div>
                             </div>
                         </td>
@@ -143,30 +161,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                                             ? __("With secret")
                                             : __("No secret")
                                     }}
-                                </div>
-                            </div>
-                        </td>
-
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div
-                                class="flex items-center text-sm text-gray-900 dark:text-gray-100"
-                            >
-                                <i
-                                    class="mdi mdi-account text-gray-400 dark:text-gray-500 mr-2"
-                                ></i>
-                                <div>
-                                    <div>
-                                        {{
-                                            client.created_by?.email ||
-                                            __("System")
-                                        }}
-                                    </div>
-                                    <div
-                                        v-if="client.created_by?.name"
-                                        class="text-xs text-gray-500 dark:text-gray-400"
-                                    >
-                                        {{ client.created_by.name }}
-                                    </div>
                                 </div>
                             </div>
                         </td>
@@ -243,7 +237,7 @@ const search = useForm({
     per_page: 15,
 });
 const columns = ref([
-    "Client",
+    "Client / Created By",
     "Created",
     "Client Type",
     "Grant Types",

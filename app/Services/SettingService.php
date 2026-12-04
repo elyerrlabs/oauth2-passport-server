@@ -27,23 +27,24 @@ namespace App\Services;
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+use App\Models\OAuth\AuthCode;
+use App\Models\OAuth\DeviceCode;
+use App\Models\OAuth\Client;
+use App\Models\OAuth\RefreshToken;
+use App\Models\OAuth\Token;
+use App\Repositories\SettingRepository;
 use App\Support\CacheKeys;
 use Core\User\Model\Scope;
-use App\Models\OAuth\Token;
-use Illuminate\Support\Str;
-use App\Models\OAuth\Client;
-use Illuminate\Http\Request;
-use App\Models\OAuth\AuthCode;
-use Laravel\Passport\Passport;
-use App\Models\OAuth\RefreshToken;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Config;
-use App\Repositories\SettingRepository;
-use Illuminate\Database\QueryException;
 use Elyerr\ApiResponse\Exceptions\ReportError;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str; 
+use Laravel\Passport\Passport;
 use Throwable;
 
 class SettingService
@@ -291,12 +292,19 @@ class SettingService
      */
     public function getPassportSetting()
     {
-        Passport::authorizationView('vendor.passport.authorize');
-        Passport::loadKeysFrom(base_path('secrets/oauth'));
-
+        Passport::loadKeysFrom(base_path('secrets/oauth'));       
+        
         //Cookies names
         Passport::cookie(config('system.cookie_name'));
+        
+        // Authorization view 
+        Passport::authorizationView('auth.oauth.authorize');
 
+         // Autorization view for device limited
+        Passport::deviceUserCodeView('auth.oauth.device.user-code');
+        Passport::deviceAuthorizationView('auth.oauth.device.authorize');
+
+        // Load and join scopes
         try {
 
             $scopes = config('openid.passport.tokens_can');
@@ -334,6 +342,8 @@ class SettingService
         Passport::useRefreshTokenModel(RefreshToken::class);
         Passport::useAuthCodeModel(AuthCode::class);
         Passport::useClientModel(Client::class);
+        Passport::useDeviceCodeModel(DeviceCode::class);
+       
     }
 
     /**

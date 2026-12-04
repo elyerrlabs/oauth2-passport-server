@@ -4,16 +4,16 @@
         @if (session('status'))
             $notify.open({
                 type: 'warning',
-                message: "{{ session('status') }}"
+                message: "{{ __(session('status')) }}"
             });
         @endif
 
         @if (session('success'))
-            $notify.success("{{ session('success') }}");
+            $notify.success("{{ __(session('success')) }}");
         @endif
 
         @if (session('error'))
-            $notify.error("{{ session('error') }}");
+            $notify.error("{{ __(session('error')) }}");
         @endif
     });
 </script>
