@@ -29,6 +29,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog], and this project adheres to Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+
+- Implemented OAuth 2.0 Device Authorization Flow, enabling applications on devices with limited input capabilities (such as TVs, consoles, and IoT devices) to obtain user authorization through a secondary device.
+- Added device code generation, user code verification, and user authorization approval/denial.
+- Added authorization status handling, including pending, approved, denied, expired, and invalid requests.
+- Added UUID support for user identification in device authorization records.
+- Added English, Spanish, and French translations.s
+
+---
+
 ## [v9.0.4]
 
 - Fixed user update functionality
