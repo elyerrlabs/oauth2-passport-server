@@ -28,18 +28,29 @@ namespace App\Http\Controllers\Web\OAuth;
  */
 
 use App\Repositories\Traits\Scopes;
+use Inertia\Inertia;
 use App\Http\Controllers\WebController;
 
 class ScopeController extends WebController
 {
     use Scopes;
+
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->middleware('userCanAny:developer:oauth:full,developer:oauth:view')->only('index');
+    }
+
     /**
      * Get all of the available scopes for the application.
      *
-     * @return \Illuminate\Support\Collection
+     * @return \Inertia\Response
      */
     public function all()
     {
-        return $this->showAll($this->scopes(), null, 200, false);
+        return Inertia::render('OAuth2/Admin/ListScopes', [
+            'scopes' => $this->scopes(),
+        ]);
     }
 }

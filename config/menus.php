@@ -34,6 +34,14 @@ return [
         //],
 
         'developers' => [
+            'available_scopes' => [
+                "id" => "available_scopes",
+                "name" => "Available scopes",
+                "route" => "admin.scopes.list",
+                "icon" => "mdi mdi-shield-key-outline",
+                'service' => 'developer:oauth',
+                'position' => 0
+            ],
             'aouth2' => [
                 "name" => "OAuth2 Clients",
                 "route" => "passport.clients.index",
