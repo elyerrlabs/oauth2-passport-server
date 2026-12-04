@@ -174,7 +174,7 @@
                                     {{ __('Deny') }}
                                 </button>
                             </form>
-                            s
+                            
                             <!-- Approve -->
                             <form method="POST" action="{{ route('passport.device.authorizations.approve') }}"
                                 class="flex-1">
