@@ -40,6 +40,7 @@ The format is based on [Keep a Changelog], and this project adheres to Semantic 
 - Added English, Spanish, and French translations.
 - Added Spanish and English documentation for the OAuth 2.0 Device Authorization Flow and its Python integration example.
 - add searchable list view for available scopes in the developer panel
+- Support for managing OAuth device flow authorization requests in the developer panel
 
 ---
 
