@@ -43,7 +43,7 @@ return [
                 'position' => 0
             ],
             'aouth2' => [
-                "name" => "OAuth2 Clients",
+                "name" => "Clients OAuth",
                 "route" => "passport.clients.index",
                 "icon" => "mdi mdi-connection",
                 "service" => "developer:oauth",
