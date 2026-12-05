@@ -47,6 +47,15 @@ The format is based on [Keep a Changelog], and this project adheres to Semantic 
 - Added support for a dedicated encryption key for Two-Factor Authentication (2FA), separating the encryption of authentication secrets and recovery codes from Laravel's global `APP_KEY`.
 - Added configuration validation to ensure the dedicated 2FA encryption key is properly configured.
 
+### Authentication
+
+- Added Passkey authentication support using Laravel Fortify.
+- Added Passkey registration, management, and removal.
+- Added support for multiple Passkeys per user.
+- Added a dedicated secret for Passkey user handles.
+- Added UUID compatibility for Passkey relationships.
+- Added translations for Passkey functionality.
+
 ---
 
 ## [v9.0.4]

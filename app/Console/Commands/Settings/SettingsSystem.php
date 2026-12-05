@@ -59,6 +59,7 @@ class SettingsSystem extends Command
         Log::info("Install server");
         Artisan::call('settings:key-generator');
         Artisan::call('two-factor:key-generate');
+        Artisan::call('passkeys:user-handle-secret');
         Artisan::call('migrate', ['--force' => true]);
         Artisan::call('settings:upload-scopes');
         Artisan::call('settings:countries-upload');

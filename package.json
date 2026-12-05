@@ -24,6 +24,7 @@
     "@headlessui/vue": "^1.7.23",
     "@inertiajs/vite": "^3.3.1",
     "@inertiajs/vue3": "^3.3.1",
+    "@laravel/passkeys": "^0.4.1",
     "@mdi/font": "^7.4.47",
     "axios": "^1.18.1",
     "flatpickr": "^4.6.13",

@@ -27,11 +27,14 @@ import { $notify } from "@/config/notify.js";
 import { setupI18n, __ } from "@/config/locale.js";
 import { $server } from "@/config/axios.js";
 import $ from 'jquery';
+import { Passkeys } from '@laravel/passkeys';
 
+setupI18n();
 window.$notify = $notify;
 window.$server = $server;
 window.__ = __;
 window.$ = window.jQuery = $;
+window.Passkeys = Passkeys;
 
 flatpickr(".date", {
   dateFormat: "Y-m-d",

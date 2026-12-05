@@ -47,10 +47,20 @@ use Elyerr\ApiResponse\Exceptions\ReportError;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Laravel\Fortify\PasskeyAuthenticatable;
+use Laravel\Fortify\Contracts\PasskeyUser;
 
-class Auth extends Authenticatable implements MustVerifyEmail
+class Auth extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
-    use HasUuids, HasApiTokens, HasFactory, TwoFactorAuthenticatable, Notifiable, Scopes, Asset, Standard;
+    use HasUuids,
+        PasskeyAuthenticatable,
+        HasApiTokens,
+        HasFactory,
+        TwoFactorAuthenticatable,
+        Notifiable,
+        Scopes,
+        Asset,
+        Standard;
 
     /**
      * The data type of the auto-incrementing ID.

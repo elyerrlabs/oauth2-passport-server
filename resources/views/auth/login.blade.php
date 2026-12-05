@@ -149,6 +149,17 @@
                         {{ __('Sign In') }}
                     </button>
 
+                    @if (\Laravel\Fortify\Features::enabled(\Laravel\Fortify\Features::passkeys()))
+                        <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+                            <button type="button" id="passkey-login-button"
+                                class="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-2.5 font-medium text-gray-800 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700 transition flex items-center justify-center gap-2">
+                                <i class="mdi mdi-fingerprint text-xl"></i>
+                                {{ __('Sign in with a passkey') }}
+                            </button>
+                            <p id="passkey-login-error" class="mt-2 hidden text-sm text-red-600 dark:text-red-400" role="alert"></p>
+                        </div>
+                    @endif
+
                     <!-- Register Link -->
                     @if (Route::has('register'))
                         <div class="text-center pt-2">
@@ -225,6 +236,34 @@
                     }
                 });
             });
+
+            const passkeyButton = document.getElementById('passkey-login-button');
+            if (passkeyButton) {
+                passkeyButton.addEventListener('click', async function() {
+                    const errorBox = document.getElementById('passkey-login-error');
+                    errorBox.classList.add('hidden');
+                    passkeyButton.disabled = true;
+
+                    try {
+                        if (!window.Passkeys || !window.Passkeys.isSupported()) {
+                            throw new Error(@json(__('Passkeys are not supported by this browser.')));
+                        }
+
+                        const result = await window.Passkeys.verify({
+                            remember: () => document.querySelector('#login-form [name="remember"]').checked,
+                            routes: {
+                                options: @json(route('passkey.login-options')),
+                                submit: @json(route('passkey.login')),
+                            },
+                        });
+                        window.location.assign(result.redirect || '/');
+                    } catch (error) {
+                        errorBox.textContent = error.message || @json(__('Passkey sign-in failed.'));
+                        errorBox.classList.remove('hidden');
+                        passkeyButton.disabled = false;
+                    }
+                });
+            }
 
         });
 

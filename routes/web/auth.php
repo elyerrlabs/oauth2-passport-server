@@ -44,6 +44,9 @@ use Core\User\Http\Controllers\Web\SessionController;
 use Laravel\Fortify\Http\Controllers\TwoFactorQrCodeController;
 use Laravel\Fortify\Http\Controllers\TwoFactorSecretKeyController;
 use Laravel\Fortify\RoutePath;
+use Laravel\Passkeys\Http\Controllers\PasskeyConfirmationController;
+use Laravel\Passkeys\Http\Controllers\PasskeyLoginController;
+use Laravel\Passkeys\Http\Controllers\PasskeyRegistrationController;
 
 
 Route::group([
@@ -60,6 +63,7 @@ Route::group([
 
     $twoFactorLimiter = config('fortify.limiters.two-factor');
     $verificationLimiter = config('fortify.limiters.verification', '6,1');
+    $passkeyLimiter = config('fortify.limiters.passkeys');
 
 
     if ((!Route::has('login.store'))) {
@@ -201,6 +205,44 @@ Route::group([
         Route::post(RoutePath::for('two-factor.recovery-codes', '/user/two-factor-recovery-codes'), [RecoveryCodeController::class, 'store'])
             ->middleware($twoFactorMiddleware)
             ->name('two-factor.regenerate-recovery-codes');
+    }
+
+    // Passkey routes are registered here because Fortify routes are disabled
+    // globally and this application maintains its own authentication routes.
+    if (Features::enabled(Features::passkeys())) {
+        $passkeyThrottle = $passkeyLimiter ? ['throttle:' . $passkeyLimiter] : [];
+        $passkeyAuthMiddleware = [config('fortify.auth_middleware', 'auth') . ':' . config('fortify.guard')];
+        $passkeyManagementMiddleware = config('fortify-options.passkeys.confirmPassword', true)
+            ? [...$passkeyAuthMiddleware, 'password.confirm']
+            : $passkeyAuthMiddleware;
+
+        Route::get(RoutePath::for('passkey.login-options', '/passkeys/login/options'), [PasskeyLoginController::class, 'index'])
+            ->middleware([...['guest:' . config('fortify.guard')], ...$passkeyThrottle])
+            ->name('passkey.login-options');
+
+        Route::post(RoutePath::for('passkey.login', '/passkeys/login'), [PasskeyLoginController::class, 'store'])
+            ->middleware([...['guest:' . config('fortify.guard')], ...$passkeyThrottle])
+            ->name('passkey.login');
+
+        Route::get(RoutePath::for('passkey.confirm-options', '/passkeys/confirm/options'), [PasskeyConfirmationController::class, 'index'])
+            ->middleware([...$passkeyAuthMiddleware, ...$passkeyThrottle])
+            ->name('passkey.confirm-options');
+
+        Route::post(RoutePath::for('passkey.confirm', '/passkeys/confirm'), [PasskeyConfirmationController::class, 'store'])
+            ->middleware([...$passkeyAuthMiddleware, ...$passkeyThrottle])
+            ->name('passkey.confirm');
+
+        Route::get(RoutePath::for('passkey.registration-options', '/user/passkeys/options'), [PasskeyRegistrationController::class, 'index'])
+            ->middleware([...$passkeyManagementMiddleware, ...$passkeyThrottle])
+            ->name('passkey.registration-options');
+
+        Route::post(RoutePath::for('passkey.store', '/user/passkeys'), [PasskeyRegistrationController::class, 'store'])
+            ->middleware([...$passkeyManagementMiddleware, ...$passkeyThrottle])
+            ->name('passkey.store');
+
+        Route::delete(RoutePath::for('passkey.destroy', '/user/passkeys/{passkey}'), [PasskeyRegistrationController::class, 'destroy'])
+            ->middleware([...$passkeyManagementMiddleware, ...$passkeyThrottle])
+            ->name('passkey.destroy');
     }
 
 

@@ -503,6 +503,63 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                     </div>
                 </div>
             </div>
+
+            <section
+                v-if="passkeysEnabled"
+                class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800"
+            >
+                <div class="border-b border-slate-200 px-6 py-5 dark:border-slate-700 sm:px-8">
+                    <div class="flex items-start gap-3">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
+                            <i class="mdi mdi-fingerprint text-2xl"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{ __('Passkeys') }}</h2>
+                            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ __('Sign in securely with your device or a password manager.') }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-5 p-6 sm:p-8">
+                    <div v-if="passkeyMessage" class="rounded-xl border px-4 py-3 text-sm" :class="passkeyMessageType === 'error' ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300' : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300'" role="status">
+                        {{ passkeyMessage }}
+                    </div>
+
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                        <v-input v-model="newPasskeyName" :label="__('Passkey name')" :placeholder="__('For example, My laptop')" class="flex-1" />
+                        <v-button
+                            @click="registerPasskey"
+                            :disabled="passkeyLoading || !newPasskeyName.trim()"
+                            :loading="passkeyLoading"
+                            :label="__('Add passkey')"
+                            left-icon="mdi mdi-plus"
+                            variant="primary"
+                        />
+                    </div>
+
+                    <div v-if="!passkeys.length" class="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-gray-500 dark:border-slate-600 dark:text-gray-400">
+                        {{ __('No passkeys registered.') }}
+                    </div>
+
+                    <ul v-else class="divide-y divide-slate-200 rounded-xl border border-slate-200 dark:divide-slate-700 dark:border-slate-700">
+                        <li v-for="passkey in passkeys" :key="passkey.id" class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="flex items-start gap-3">
+                                <i class="mdi mdi-key-chain-variant mt-0.5 text-xl text-violet-600 dark:text-violet-400"></i>
+                                <div>
+                                    <p class="font-medium text-gray-900 dark:text-white">{{ passkey.name }}</p>
+                                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                        {{ __('Passkey added') }} {{ formatPasskeyDate(passkey.created_at) }}
+                                        <span v-if="passkey.last_used_at"> · {{ __('Last used') }} {{ formatPasskeyDate(passkey.last_used_at) }}</span>
+                                    </p>
+                                </div>
+                            </div>
+                            <button type="button" class="self-start rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 sm:self-auto" @click="deletePasskey(passkey)">
+                                <i class="mdi mdi-delete-outline mr-1"></i>{{ __('Remove') }}
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </section>
         </div>
     </v-main-layout>
 </template>
@@ -513,9 +570,16 @@ import { usePage } from "@inertiajs/vue3";
 import VMainLayout from "@/components/VMainLayout.vue";
 import VButton from "@/components/VButton.vue";
 import VInput from "@/components/VInput.vue";
+import { Passkeys } from "@laravel/passkeys";
 
 const page = usePage();
 const user = ref({});
+const passkeysEnabled = Boolean(page.props.passkeysEnabled);
+const passkeys = ref(page.props.passkeys ?? []);
+const passkeyLoading = ref(false);
+const newPasskeyName = ref('');
+const passkeyMessage = ref('');
+const passkeyMessageType = ref('success');
 
 // UI state
 const loading = ref(false);
@@ -551,6 +615,68 @@ onMounted(() => {
         loadRecoveryCodes();
     }
 });
+
+const formatPasskeyDate = (date) => {
+    if (!date) return '';
+    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(date));
+};
+
+const registerPasskey = async () => {
+    const name = newPasskeyName.value.trim();
+    if (!name || passkeyLoading.value) return;
+
+    if (!Passkeys.isSupported()) {
+        passkeyMessage.value = __('Passkeys are not supported by this browser.');
+        passkeyMessageType.value = 'error';
+        return;
+    }
+
+    passkeyLoading.value = true;
+    passkeyMessage.value = '';
+    try {
+        const response = await Passkeys.register({
+            name,
+            routes: {
+                options: page.props.passkeyRoutes.registrationOptions,
+                submit: page.props.passkeyRoutes.store,
+            },
+        });
+
+        passkeys.value.unshift({
+            id: response.data.id,
+            name: response.data.name || name,
+            created_at: new Date().toISOString(),
+            last_used_at: null,
+        });
+        newPasskeyName.value = '';
+        passkeyMessage.value = __('Passkey registered successfully.');
+        passkeyMessageType.value = 'success';
+    } catch (error) {
+        passkeyMessage.value = error.response?.data?.message || error.message || __('Passkey registration failed.');
+        passkeyMessageType.value = 'error';
+    } finally {
+        passkeyLoading.value = false;
+    }
+};
+
+const deletePasskey = async (passkey) => {
+    if (passkeyLoading.value || !window.confirm(__('Are you sure you want to remove this passkey?'))) return;
+
+    passkeyLoading.value = true;
+    passkeyMessage.value = '';
+    try {
+        const url = page.props.passkeyRoutes.destroy.replace('__passkey__', passkey.id);
+        await window.$server.delete(url);
+        passkeys.value = passkeys.value.filter((item) => item.id !== passkey.id);
+        passkeyMessage.value = __('Passkey removed.');
+        passkeyMessageType.value = 'success';
+    } catch (error) {
+        passkeyMessage.value = error.response?.data?.message || __('Unable to remove this passkey.');
+        passkeyMessageType.value = 'error';
+    } finally {
+        passkeyLoading.value = false;
+    }
+};
 
 // --------------------------------
 // Helpers

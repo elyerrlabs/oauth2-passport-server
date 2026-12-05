@@ -16,6 +16,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Illuminate\Encryption\Encrypter;
+use Laravel\Fortify\Features;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -34,8 +35,9 @@ class FortifyServiceProvider extends ServiceProvider
     {
         $twoFactorKey = config('fortify.two_factor.key');
         $cipher = config('fortify.two_factor.cipher', 'AES-256-CBC');
+        $keyGenerationCommands = ['two-factor:key-generate', 'passkeys:user-handle-secret'];
         $isGeneratingKey = $this->app->runningInConsole()
-            && in_array('two-factor:key-generate', $_SERVER['argv'] ?? [], true);
+            && array_intersect($keyGenerationCommands, $_SERVER['argv'] ?? []) !== [];
 
         if ((! is_string($twoFactorKey) || $twoFactorKey === '') && ! $isGeneratingKey) {
             throw new \RuntimeException('TWO_FACTOR_ENCRYPTION_KEY has not been generated. Run php artisan two-factor:key-generate, then php artisan config:clear.');
@@ -59,6 +61,11 @@ class FortifyServiceProvider extends ServiceProvider
             }
         }
 
+        $userHandleSecret = config('fortify.passkeys.user_handle_secret');
+        if (Features::enabled(Features::passkeys()) && (! is_string($userHandleSecret) || strlen($userHandleSecret) < 32) && ! $isGeneratingKey) {
+            throw new \RuntimeException('PASSKEYS_USER_HANDLE_SECRET must contain at least 32 characters. Run php artisan passkeys:user-handle-secret, then php artisan config:clear. If an invalid value is already configured, remove it before generating a replacement.');
+        }
+
         Fortify::createUsersUsing(CreateNewUser::class);
         Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
@@ -73,6 +80,10 @@ class FortifyServiceProvider extends ServiceProvider
 
         RateLimiter::for('two-factor', function (Request $request) {
             return Limit::perMinute(5)->by($request->session()->get('login.id'));
+        });
+
+        RateLimiter::for('passkeys', function (Request $request) {
+            return Limit::perMinute(10)->by($request->user()?->getAuthIdentifier() ?? $request->ip());
         });
     }
 }

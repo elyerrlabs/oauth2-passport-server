@@ -34,6 +34,7 @@ use App\Http\Controllers\WebController;
 use App\Services\SessionService;
 use Core\User\Http\Requests\UserPersonalUpdateRequest;
 use Core\User\Http\Requests\UserPersonalPasswordRequest;
+use Laravel\Fortify\Features;
 
 class UserController extends WebController
 {
@@ -102,7 +103,22 @@ class UserController extends WebController
      */
     public function twoFactor()
     {
-        return Inertia::render("Web/two-factor");
+        // The passkeys settings panel should remain available for account management
+        // whenever Fortify's passkeys feature is configured.
+        $passkeysEnabled = Features::canManagePasskeys();
+        $user = request()->user();
+
+        return Inertia::render("Web/two-factor", [
+            'passkeysEnabled' => $passkeysEnabled,
+            'passkeys' => $passkeysEnabled
+                ? $user->passkeys()->latest()->get(['id', 'name', 'last_used_at', 'created_at'])
+                : [],
+            'passkeyRoutes' => $passkeysEnabled ? [
+                'registrationOptions' => route('passkey.registration-options'),
+                'store' => route('passkey.store'),
+                'destroy' => route('passkey.destroy', ['passkey' => '__passkey__']),
+            ] : [],
+        ]);
     }
 
     /**
