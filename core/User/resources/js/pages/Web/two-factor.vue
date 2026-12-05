@@ -643,8 +643,10 @@ const registerPasskey = async () => {
         });
 
         passkeys.value.unshift({
-            id: response.data.id,
-            name: response.data.name || name,
+            // Passkeys.register returns the decoded JSON response directly;
+            // Laravel responds with { id, name, status }, not { data: {...} }.
+            id: response?.id,
+            name: response?.name || name,
             created_at: new Date().toISOString(),
             last_used_at: null,
         });
