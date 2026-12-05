@@ -277,12 +277,12 @@
                             </label>
 
                             <div class="code-container" id="codeContainer">
-                                <input type="text" maxlength="1" class="code-digit" id="digit1" autofocus>
-                                <input type="text" maxlength="1" class="code-digit" id="digit2">
-                                <input type="text" maxlength="1" class="code-digit" id="digit3">
-                                <input type="text" maxlength="1" class="code-digit" id="digit4">
-                                <input type="text" maxlength="1" class="code-digit" id="digit5">
-                                <input type="text" maxlength="1" class="code-digit" id="digit6">
+                                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" class="code-digit" id="digit1" autofocus aria-label="{{ __('Authentication Code') }} 1">
+                                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="code-digit" id="digit2" aria-label="{{ __('Authentication Code') }} 2">
+                                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="code-digit" id="digit3" aria-label="{{ __('Authentication Code') }} 3">
+                                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="code-digit" id="digit4" aria-label="{{ __('Authentication Code') }} 4">
+                                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="code-digit" id="digit5" aria-label="{{ __('Authentication Code') }} 5">
+                                <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="code-digit" id="digit6" aria-label="{{ __('Authentication Code') }} 6">
                             </div>
 
                             <input type="hidden" name="code" id="hiddenCode">
@@ -333,264 +333,291 @@
     </div>
 
     <script nonce="{{ $nonce }}">
-        $(document).ready(function() {
-            var $digits = $('.code-digit');
-            var $hiddenCode = $('#hiddenCode');
-            var timeoutId;
-            var warningTimeoutId;
-            var countdownInterval;
-            var totalSeconds = 300; // 5 minutos = 300 segundos
+        document.addEventListener('DOMContentLoaded', function() {
 
-            // Función para cerrar sesión
-            function logoutSession() {
-                $('#logoutForm').submit();
-            }
 
-            // Función para actualizar el contador
-            function updateCountdown() {
-                var minutes = Math.floor(totalSeconds / 60);
-                var seconds = totalSeconds % 60;
+            $(document).ready(function() {
+                var $digits = $('.code-digit');
+                var $hiddenCode = $('#hiddenCode');
+                var timeoutId;
+                var warningTimeoutId;
+                var countdownInterval;
+                var totalSeconds = 300; // 5 minutos = 300 segundos
 
-                var timeString = String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
-                $('#countdown').text(timeString);
-
-                // Mostrar advertencia cuando faltan 30 segundos
-                if (totalSeconds === 30) {
-                    $('#sessionWarning').fadeIn();
+                // Función para cerrar sesión
+                function logoutSession() {
+                    $('#logoutForm').submit();
                 }
 
-                if (totalSeconds <= 0) {
-                    // Detener el contador
+                // Función para actualizar el contador
+                function updateCountdown() {
+                    var minutes = Math.floor(totalSeconds / 60);
+                    var seconds = totalSeconds % 60;
+
+                    var timeString = String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2,
+                        '0');
+                    $('#countdown').text(timeString);
+
+                    // Mostrar advertencia cuando faltan 30 segundos
+                    if (totalSeconds === 30) {
+                        $('#sessionWarning').fadeIn();
+                    }
+
+                    if (totalSeconds <= 0) {
+                        // Detener el contador
+                        clearInterval(countdownInterval);
+                        clearTimeout(timeoutId);
+                        clearTimeout(warningTimeoutId);
+
+                        // Cerrar sesión
+                        logoutSession();
+                    }
+
+                    totalSeconds--;
+                }
+
+                // Función para resetear el timer (cuando hay actividad del usuario)
+                function resetTimer() {
+                    // Restablecer los segundos a 300
+                    totalSeconds = 300;
+
+                    // Ocultar advertencia
+                    $('#sessionWarning').fadeOut();
+
+                    // Actualizar display
+                    updateCountdown();
+
+                    // Reiniciar intervalos
                     clearInterval(countdownInterval);
                     clearTimeout(timeoutId);
                     clearTimeout(warningTimeoutId);
 
-                    // Cerrar sesión
-                    logoutSession();
-                }
-
-                totalSeconds--;
-            }
-
-            // Función para resetear el timer (cuando hay actividad del usuario)
-            function resetTimer() {
-                // Restablecer los segundos a 300
-                totalSeconds = 300;
-
-                // Ocultar advertencia
-                $('#sessionWarning').fadeOut();
-
-                // Actualizar display
-                updateCountdown();
-
-                // Reiniciar intervalos
-                clearInterval(countdownInterval);
-                clearTimeout(timeoutId);
-                clearTimeout(warningTimeoutId);
-
-                // Iniciar nuevos timers
-                countdownInterval = setInterval(function() {
-                    updateCountdown();
-                }, 1000);
-
-                // Timer para cerrar sesión después de 5 minutos
-                timeoutId = setTimeout(function() {
-                    logoutSession();
-                }, 300000);
-
-                // Timer para mostrar advertencia a los 4:30
-                warningTimeoutId = setTimeout(function() {
-                    if (totalSeconds > 30) {
-                        totalSeconds = 30;
+                    // Iniciar nuevos timers
+                    countdownInterval = setInterval(function() {
                         updateCountdown();
-                    }
-                }, 270000);
-            }
+                    }, 1000);
 
-            // Eventos que reinician el timer (actividad del usuario)
-            function bindActivityEvents() {
-                var events = ['keypress', 'keydown', 'click', 'input', 'paste'];
-                events.forEach(function(event) {
-                    $(document).on(event, function() {
-                        resetTimer();
-                    });
-                });
-            }
+                    // Timer para cerrar sesión después de 5 minutos
+                    timeoutId = setTimeout(function() {
+                        logoutSession();
+                    }, 300000);
 
-            function updateHiddenCode() {
-                var code = '';
-                $digits.each(function() {
-                    code += $(this).val() || '';
-                });
-                $hiddenCode.val(code);
-            }
-
-            function clearErrors() {
-                $digits.removeClass('error');
-            }
-
-            function focusNext(currentIndex) {
-                if (currentIndex < 5) {
-                    $digits.eq(currentIndex + 1).focus();
-                }
-            }
-
-            function focusPrev(currentIndex) {
-                if (currentIndex > 0) {
-                    $digits.eq(currentIndex - 1).focus();
-                }
-            }
-
-            // Iniciar timers
-            resetTimer();
-            bindActivityEvents();
-
-            $digits.on('input', function(e) {
-                var $this = $(this);
-                var index = $digits.index($this);
-                var value = $this.val();
-
-                clearErrors();
-
-                if (value && !/^\d+$/.test(value)) {
-                    $this.val('');
-                    return;
-                }
-
-                if (value) {
-                    $this.addClass('filled');
-                    focusNext(index);
-                } else {
-                    $this.removeClass('filled');
-                }
-
-                updateHiddenCode();
-            });
-
-            $digits.on('keydown', function(e) {
-                var $this = $(this);
-                var index = $digits.index($this);
-
-                if (e.key === 'Backspace') {
-                    e.preventDefault();
-
-                    if ($this.val() === '') {
-                        if (index > 0) {
-                            $digits.eq(index - 1).val('').removeClass('filled').focus();
-                            updateHiddenCode();
+                    // Timer para mostrar advertencia a los 4:30
+                    warningTimeoutId = setTimeout(function() {
+                        if (totalSeconds > 30) {
+                            totalSeconds = 30;
+                            updateCountdown();
                         }
-                    } else {
-                        $this.val('').removeClass('filled');
-                        updateHiddenCode();
-                    }
-                } else if (e.key === 'ArrowLeft') {
-                    e.preventDefault();
-                    focusPrev(index);
-                } else if (e.key === 'ArrowRight') {
-                    e.preventDefault();
-                    focusNext(index);
+                    }, 270000);
                 }
-            });
 
-            $digits.on('paste', function(e) {
-                e.preventDefault();
-                var paste = (e.originalEvent || e).clipboardData.getData('text');
-                var numbers = paste.replace(/\D/g, '').slice(0, 6);
+                // Eventos que reinician el timer (actividad del usuario)
+                function bindActivityEvents() {
+                    var events = ['keypress', 'keydown', 'click', 'input', 'paste'];
+                    events.forEach(function(event) {
+                        $(document).on(event, function() {
+                            resetTimer();
+                        });
+                    });
+                }
 
-                if (numbers) {
-                    for (var i = 0; i < numbers.length; i++) {
-                        $digits.eq(i).val(numbers[i]).addClass('filled');
+                function updateHiddenCode() {
+                    var code = '';
+                    $digits.each(function() {
+                        code += $(this).val() || '';
+                    });
+                    $hiddenCode.val(code);
+                }
+
+                function clearErrors() {
+                    $digits.removeClass('error');
+                }
+
+                function focusNext(currentIndex) {
+                    if (currentIndex < 5) {
+                        $digits.eq(currentIndex + 1).focus();
                     }
+                }
+
+                function focusPrev(currentIndex) {
+                    if (currentIndex > 0) {
+                        $digits.eq(currentIndex - 1).focus();
+                    }
+                }
+
+                function setDigit(index, digit) {
+                    var $digit = $digits.eq(index);
+                    $digit.val(digit);
+                    $digit.toggleClass('filled', Boolean(digit));
+                }
+
+                function fillDigits(startIndex, value) {
+                    var numbers = String(value).replace(/\D/g, '');
+
+                    for (var clearIndex = startIndex; clearIndex < 6; clearIndex++) {
+                        setDigit(clearIndex, '');
+                    }
+
+                    for (var i = 0; i < numbers.length && startIndex + i < 6; i++) {
+                        setDigit(startIndex + i, numbers[i]);
+                    }
+
                     updateHiddenCode();
 
-                    if (numbers.length === 6) {
-                        $digits.eq(5).focus();
-                    } else {
-                        $digits.eq(numbers.length).focus();
-                    }
+                    var nextIndex = Math.min(startIndex + numbers.length, 5);
+                    $digits.eq(nextIndex).focus();
                 }
-            });
 
-            $('.btn-submit').on('click', function(e) {
-                var $this = $(this);
-                var ripple = $('<span class="ripple"></span>');
-                var rect = $this[0].getBoundingClientRect();
-                var size = Math.max(rect.width, rect.height);
+                // Iniciar timers
+                resetTimer();
+                bindActivityEvents();
 
-                ripple.css({
-                    width: size,
-                    height: size,
-                    left: e.clientX - rect.left - size / 2,
-                    top: e.clientY - rect.top - size / 2
+                $digits.on('input', function(e) {
+                    var $this = $(this);
+                    var index = $digits.index($this);
+                    var value = String($this.val() || '');
+                    var numbers = value.replace(/\D/g, '');
+
+                    clearErrors();
+
+                    if (!numbers) {
+                        setDigit(index, '');
+                        updateHiddenCode();
+                        return;
+                    }
+
+                    if (numbers.length > 1) {
+                        fillDigits(index, numbers);
+                        return;
+                    }
+
+                    setDigit(index, numbers[0]);
+                    updateHiddenCode();
+                    focusNext(index);
                 });
 
-                $this.append(ripple);
+                $digits.on('keydown', function(e) {
+                    var $this = $(this);
+                    var index = $digits.index($this);
 
-                setTimeout(function() {
-                    ripple.remove();
-                }, 600);
-            });
+                    if (e.key === 'Backspace') {
+                        e.preventDefault();
 
-            $('#toggleRecoveryButton').on('click', function() {
-                var $this = $(this);
-                var $totp = $('#totp-section');
-                var $recovery = $('#recovery-section');
-                var $recoveryInput = $('#recoveryInput');
-                var $toggleText = $('#toggleText');
+                        if ($this.val() === '') {
+                            if (index > 0) {
+                                $digits.eq(index - 1).val('').removeClass('filled').focus();
+                                updateHiddenCode();
+                            }
+                        } else {
+                            $this.val('').removeClass('filled');
+                            updateHiddenCode();
+                        }
+                    } else if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        focusPrev(index);
+                    } else if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        focusNext(index);
+                    } else if (/^\d$/.test(e.key) && $this.val() !== '') {
+                        e.preventDefault();
+                        setDigit(index, e.key);
+                        updateHiddenCode();
+                        focusNext(index);
+                    }
+                });
 
-                if ($totp.is(':visible')) {
-                    $totp.fadeOut(200, function() {
-                        $recovery.fadeIn(200);
-                        $recoveryInput.focus();
+                $digits.on('paste', function(e) {
+                    e.preventDefault();
+                    var clipboard = (e.originalEvent || e).clipboardData;
+                    var paste = clipboard ? clipboard.getData('text') : '';
+                    var numbers = paste.replace(/\D/g, '').slice(0, 6 - $digits.index(this));
+
+                    if (numbers) {
+                        fillDigits($digits.index(this), numbers);
+                    }
+                });
+
+                $('.btn-submit').on('click', function(e) {
+                    var $this = $(this);
+                    var ripple = $('<span class="ripple"></span>');
+                    var rect = $this[0].getBoundingClientRect();
+                    var size = Math.max(rect.width, rect.height);
+
+                    ripple.css({
+                        width: size,
+                        height: size,
+                        left: e.clientX - rect.left - size / 2,
+                        top: e.clientY - rect.top - size / 2
                     });
-                    $toggleText.text('{{ __('Use authentication code') }}');
-                } else {
-                    $recovery.fadeOut(200, function() {
-                        $totp.fadeIn(200);
-                        $digits.eq(0).focus();
-                    });
-                    $toggleText.text('{{ __('Use a recovery code') }}');
-                }
-            });
 
-            @if ($errors->any())
-                $('.two-factor-card').addClass('shake');
-                $digits.addClass('error');
-                setTimeout(function() {
-                    $('.two-factor-card').removeClass('shake');
+                    $this.append(ripple);
+
                     setTimeout(function() {
-                        $digits.removeClass('error');
+                        ripple.remove();
+                    }, 600);
+                });
+
+                $('#toggleRecoveryButton').on('click', function() {
+                    var $this = $(this);
+                    var $totp = $('#totp-section');
+                    var $recovery = $('#recovery-section');
+                    var $recoveryInput = $('#recoveryInput');
+                    var $toggleText = $('#toggleText');
+
+                    if ($totp.is(':visible')) {
+                        $totp.fadeOut(200, function() {
+                            $recovery.fadeIn(200);
+                            $recoveryInput.focus();
+                        });
+                        $toggleText.text('{{ __('Use authentication code') }}');
+                    } else {
+                        $recovery.fadeOut(200, function() {
+                            $totp.fadeIn(200);
+                            $digits.eq(0).focus();
+                        });
+                        $toggleText.text('{{ __('Use a recovery code') }}');
+                    }
+                });
+
+                @if ($errors->any())
+                    $('.two-factor-card').addClass('shake');
+                    $digits.addClass('error');
+                    setTimeout(function() {
+                        $('.two-factor-card').removeClass('shake');
+                        setTimeout(function() {
+                            $digits.removeClass('error');
+                        }, 500);
                     }, 500);
-                }, 500);
-            @endif
+                @endif
 
-            $('#twoFactorForm').on('submit', function() {
-                var $btn = $('#submitBtn');
+                $('#twoFactorForm').on('submit', function() {
+                    var $btn = $('#submitBtn');
 
-                if ($btn.data('submitting')) {
-                    return false;
-                }
+                    if ($btn.data('submitting')) {
+                        return false;
+                    }
 
-                // Detener timers antes de enviar
-                clearInterval(countdownInterval);
-                clearTimeout(timeoutId);
-                clearTimeout(warningTimeoutId);
+                    // Detener timers antes de enviar
+                    clearInterval(countdownInterval);
+                    clearTimeout(timeoutId);
+                    clearTimeout(warningTimeoutId);
 
-                $btn.data('submitting', true);
-                $btn.find('span').html(
-                    '<svg class="inline animate-spin h-4 w-4 mr-2" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/></svg>{{ __('Processing...') }}'
-                );
-                $btn.prop('disabled', true);
+                    $btn.data('submitting', true);
+                    $btn.find('span').html(
+                        '<svg class="inline animate-spin h-4 w-4 mr-2" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/></svg>{{ __('Processing...') }}'
+                    );
+                    $btn.prop('disabled', true);
 
-                return true;
-            });
+                    return true;
+                });
 
-            // Botón manual de logout
-            $('#logoutButton').on('click', function() {
-                clearInterval(countdownInterval);
-                clearTimeout(timeoutId);
-                clearTimeout(warningTimeoutId);
-                $('#logoutForm').submit();
+                // Botón manual de logout
+                $('#logoutButton').on('click', function() {
+                    clearInterval(countdownInterval);
+                    clearTimeout(timeoutId);
+                    clearTimeout(warningTimeoutId);
+                    $('#logoutForm').submit();
+                });
             });
         });
     </script>

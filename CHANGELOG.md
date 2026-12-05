@@ -42,6 +42,11 @@ The format is based on [Keep a Changelog], and this project adheres to Semantic 
 - add searchable list view for available scopes in the developer panel
 - Support for managing OAuth device flow authorization requests in the developer panel
 
+### Security
+
+- Added support for a dedicated encryption key for Two-Factor Authentication (2FA), separating the encryption of authentication secrets and recovery codes from Laravel's global `APP_KEY`.
+- Added configuration validation to ensure the dedicated 2FA encryption key is properly configured.
+
 ---
 
 ## [v9.0.4]

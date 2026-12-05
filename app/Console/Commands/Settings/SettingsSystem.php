@@ -58,6 +58,7 @@ class SettingsSystem extends Command
         $this->info("Install server");
         Log::info("Install server");
         Artisan::call('settings:key-generator');
+        Artisan::call('two-factor:key-generate');
         Artisan::call('migrate', ['--force' => true]);
         Artisan::call('settings:upload-scopes');
         Artisan::call('settings:countries-upload');
