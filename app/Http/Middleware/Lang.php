@@ -28,7 +28,6 @@ namespace App\Http\Middleware;
  */
 
 use Closure;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -41,12 +40,11 @@ class Lang
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $user = $request->user() ?? null;
-
-        $locale = $request->filled('lang') ? $request->lang : substr($request->server('HTTP_ACCEPT_LANGUAGE'), 0, 2);
-
-        if (!empty($user)) {
-            $locale = $user->lang ?? "en";
+        // Use the locale persisted by the selector; English is the default for new sessions.
+        $availableLocales = array_keys(config('app.langs', []));
+        $locale = session()->get('lang', 'en');
+        if (! in_array($locale, $availableLocales, true)) {
+            $locale = 'en';
         }
 
         app()->setLocale($locale);

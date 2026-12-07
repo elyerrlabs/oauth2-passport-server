@@ -20,13 +20,17 @@ class LangSelector extends Component
      */
     public function __construct()
     {
-        $user = request()->user() ?? null;
+        $availableLocales = array_keys(config('app.langs', []));
+        $requestedLocale = request()->query('lang');
+        $userLocale = request()->user()?->lang;
+        $currentLocale = session('lang', $userLocale ?: config('app.locale', 'en'));
 
-        $locale = request()->filled('lang') ? request()->lang : substr(request()->server('HTTP_ACCEPT_LANGUAGE'), 0, 2);
+        // Persist explicit selections and keep unsupported values out of the session.
+        $locale = in_array($requestedLocale, $availableLocales, true)
+            ? $requestedLocale
+            : (in_array($currentLocale, $availableLocales, true) ? $currentLocale : 'en');
 
-        if (!empty($user)) {
-            $locale = $user->lang ?? "en";
-        }
+        session()->put('lang', $locale);
 
         $this->lang = $locale;
     }

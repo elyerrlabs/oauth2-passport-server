@@ -40,6 +40,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'userCanAny' => \App\Http\Middleware\UserCanAny::class,
             'captcha' => \App\Http\Middleware\VerifyCaptcha::class,
             'demo' => \App\Http\Middleware\VerifyDemoUser::class,
+            'lang' => \App\Http\Middleware\Lang::class,
         ]);
 
         $middleware->web(

@@ -32,6 +32,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Added an optional passkey-only sign-in setting. Users with at least one registered passkey can disable password login, with confirmation required when changing the setting.
 - Automatically clear the passkey-only setting when the user's final passkey is removed.
 
+### Fixed
+
+- Persist the selected interface language in the session and use English when no supported language has been selected.
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog], and this project adheres to Semantic Versioning.

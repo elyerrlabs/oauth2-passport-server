@@ -89,7 +89,7 @@
                                 placeholder="name@example.com" required autofocus>
                         </div>
                         @error('email')
-                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ __($message) }}</p>
                         @enderror
                     </div>
 
@@ -113,7 +113,7 @@
                             </button>
                         </div>
                         @error('password')
-                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ __($message) }}</p>
                         @enderror
                     </div>
 
