@@ -25,7 +25,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Changelog
 
-## [Unreleased]
+## [v9.1.1]
 
 ### Added
 
@@ -35,10 +35,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ### Fixed
 
 - Persist the selected interface language in the session and use English when no supported language has been selected.
-
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog], and this project adheres to Semantic Versioning.
 
 ---
 
