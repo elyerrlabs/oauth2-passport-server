@@ -1104,5 +1104,18 @@
   "authorization-expired": "La autorización ha expirado. Puedes cerrar esta página y regresar a tu dispositivo.",
   "authorization-invalid": "La solicitud de autorización no es válida. Puedes cerrar esta página y regresar a tu dispositivo.",
   "authorization-pending": "Autorización pendiente. Espera y no cierres esta página hasta que se complete el proceso de autorización.",
-  "authorization-error": "Se produjo un error durante el proceso de autorización. Puedes cerrar esta página y regresar a tu dispositivo."
+  "authorization-error": "Se produjo un error durante el proceso de autorización. Puedes cerrar esta página y regresar a tu dispositivo.",
+  "Require passkey sign-in": "Requerir inicio de sesión con clave de acceso",
+  "Disable password-only sign-in for this account. You can sign in with a registered passkey.": "Desactiva el inicio de sesión solo con contraseña para esta cuenta. Podrás iniciar sesión con una clave de acceso registrada.",
+  "Add a passkey before enabling this option.": "Agrega una clave de acceso antes de activar esta opción.",
+  "On": "Activado",
+  "Off": "Desactivado",
+  "Confirm passkey sign-in change": "Confirmar cambio del inicio de sesión con clave de acceso",
+  "Password sign-in will be disabled for this account. Make sure you can access your registered passkey before continuing.": "Se desactivará el inicio de sesión con contraseña para esta cuenta. Asegúrate de tener acceso a tu clave de acceso registrada antes de continuar.",
+  "Password sign-in will be enabled again for this account. Continue only if you want to allow password login.": "Se volverá a activar el inicio de sesión con contraseña para esta cuenta. Continúa solo si quieres permitirlo.",
+  "Disable password sign-in": "Desactivar inicio con contraseña",
+  "Enable password sign-in": "Activar inicio con contraseña",
+  "Unable to update passkey sign-in preference.": "No se pudo actualizar la preferencia de inicio de sesión con clave de acceso.",
+  "Register at least one passkey before requiring passkey sign-in.": "Registra al menos una clave de acceso antes de exigir el inicio de sesión con clave de acceso.",
+  "Password sign-in is disabled for this account. Use a passkey.": "El inicio de sesión con contraseña está desactivado para esta cuenta. Usa una clave de acceso."
 }

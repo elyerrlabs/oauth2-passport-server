@@ -521,6 +521,26 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 </div>
 
                 <div class="space-y-5 p-6 sm:p-8">
+                    <!-- Changing this preference requires explicit confirmation before saving. -->
+                    <div class="flex flex-col gap-4 rounded-xl border border-slate-200 p-4 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h3 class="font-medium text-gray-900 dark:text-white">{{ __('Require passkey sign-in') }}</h3>
+                            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                                {{ passkeys.length ? __('Disable password-only sign-in for this account. You can sign in with a registered passkey.') : __('Add a passkey before enabling this option.') }}
+                            </p>
+                        </div>
+                        <label class="inline-flex items-center gap-3">
+                            <span class="text-sm text-gray-700 dark:text-gray-300">{{ passkeyOnlyLogin ? __('On') : __('Off') }}</span>
+                            <input
+                                :checked="passkeyOnlyLogin"
+                                type="checkbox"
+                                class="h-5 w-5 rounded border-slate-300 text-violet-600 focus:ring-violet-500"
+                                :disabled="passkeyPreferenceLoading || (!passkeyOnlyLogin && !passkeys.length)"
+                                @change="updatePasskeyOnlyLogin"
+                            />
+                        </label>
+                    </div>
+
                     <div v-if="passkeyMessage" class="rounded-xl border px-4 py-3 text-sm" :class="passkeyMessageType === 'error' ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300' : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300'" role="status">
                         {{ passkeyMessage }}
                     </div>
@@ -560,6 +580,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                     </ul>
                 </div>
             </section>
+
+            <!-- Confirm both enabling and disabling password login before persisting the choice. -->
+            <v-modal v-model="passkeyConfirmationOpen" :title="__('Confirm passkey sign-in change')">
+                <template #body>
+                    <div class="space-y-5">
+                        <div class="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+                            <i class="mdi mdi-alert-outline mt-0.5 text-xl"></i>
+                            <p class="text-sm">
+                                {{ pendingPasskeyOnlyLogin ? __('Password sign-in will be disabled for this account. Make sure you can access your registered passkey before continuing.') : __('Password sign-in will be enabled again for this account. Continue only if you want to allow password login.') }}
+                            </p>
+                        </div>
+                        <div class="flex justify-end gap-3">
+                            <v-button @click="cancelPasskeyOnlyLogin" :label="__('Cancel')" variant="secondary" :disabled="passkeyPreferenceLoading" />
+                            <v-button @click="confirmPasskeyOnlyLogin" :label="pendingPasskeyOnlyLogin ? __('Disable password sign-in') : __('Enable password sign-in')" :variant="pendingPasskeyOnlyLogin ? 'warning' : 'primary'" :loading="passkeyPreferenceLoading" />
+                        </div>
+                    </div>
+                </template>
+            </v-modal>
         </div>
     </v-main-layout>
 </template>
@@ -570,12 +608,17 @@ import { usePage } from "@inertiajs/vue3";
 import VMainLayout from "@/components/VMainLayout.vue";
 import VButton from "@/components/VButton.vue";
 import VInput from "@/components/VInput.vue";
+import VModal from "@/components/VModal.vue";
 import { Passkeys } from "@laravel/passkeys";
 
 const page = usePage();
 const user = ref({});
 const passkeysEnabled = Boolean(page.props.passkeysEnabled);
 const passkeys = ref(page.props.passkeys ?? []);
+const passkeyOnlyLogin = ref(Boolean(page.props.passkeyOnlyLogin));
+const passkeyPreferenceLoading = ref(false);
+const passkeyConfirmationOpen = ref(false);
+const pendingPasskeyOnlyLogin = ref(false);
 const passkeyLoading = ref(false);
 const newPasskeyName = ref('');
 const passkeyMessage = ref('');
@@ -670,6 +713,9 @@ const deletePasskey = async (passkey) => {
         const url = page.props.passkeyRoutes.destroy.replace('__passkey__', passkey.id);
         await window.$server.delete(url);
         passkeys.value = passkeys.value.filter((item) => item.id !== passkey.id);
+        if (!passkeys.value.length && passkeyOnlyLogin.value) {
+            passkeyOnlyLogin.value = false;
+        }
         passkeyMessage.value = __('Passkey removed.');
         passkeyMessageType.value = 'success';
     } catch (error) {
@@ -677,6 +723,46 @@ const deletePasskey = async (passkey) => {
         passkeyMessageType.value = 'error';
     } finally {
         passkeyLoading.value = false;
+    }
+};
+
+const updatePasskeyOnlyLoginValue = async (enabled) => {
+    passkeyPreferenceLoading.value = true;
+    try {
+        const response = await window.$server.put('/auth/user/passkey-only-login', { enabled });
+        passkeyOnlyLogin.value = Boolean(response.data.enabled);
+    } catch (error) {
+        passkeyOnlyLogin.value = !enabled;
+        passkeyMessage.value = error.response?.data?.message || __('Unable to update passkey sign-in preference.');
+        passkeyMessageType.value = 'error';
+        throw error;
+    } finally {
+        passkeyPreferenceLoading.value = false;
+    }
+};
+
+const updatePasskeyOnlyLogin = async () => {
+    // Keep the checkbox on its persisted value while the requested change awaits confirmation.
+    // Restore the controlled checkbox immediately; the modal action will commit it.
+    const checkbox = document.activeElement;
+    if (checkbox instanceof HTMLInputElement && checkbox.type === 'checkbox') {
+        checkbox.checked = passkeyOnlyLogin.value;
+    }
+    pendingPasskeyOnlyLogin.value = !passkeyOnlyLogin.value;
+    passkeyConfirmationOpen.value = true;
+};
+
+const cancelPasskeyOnlyLogin = () => {
+    passkeyConfirmationOpen.value = false;
+    pendingPasskeyOnlyLogin.value = passkeyOnlyLogin.value;
+};
+
+const confirmPasskeyOnlyLogin = async () => {
+    try {
+        await updatePasskeyOnlyLoginValue(pendingPasskeyOnlyLogin.value);
+        passkeyConfirmationOpen.value = false;
+    } catch {
+        // Keep the dialog open so the user can retry or cancel.
     }
 };
 

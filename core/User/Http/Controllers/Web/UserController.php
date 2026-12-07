@@ -108,11 +108,13 @@ class UserController extends WebController
         $passkeysEnabled = Features::canManagePasskeys();
         $user = request()->user();
 
+        // Load passkey credentials and the saved sign-in preference for the account security UI.
         return Inertia::render("Web/two-factor", [
             'passkeysEnabled' => $passkeysEnabled,
             'passkeys' => $passkeysEnabled
                 ? $user->passkeys()->latest()->get(['id', 'name', 'last_used_at', 'created_at'])
                 : [],
+            'passkeyOnlyLogin' => (bool) $user->passkey_only_login,
             'passkeyRoutes' => $passkeysEnabled ? [
                 'registrationOptions' => route('passkey.registration-options'),
                 'store' => route('passkey.store'),

@@ -1103,5 +1103,18 @@
   "authorization-expired": "Authorization expired. You can close this page and return to your device.",
   "authorization-invalid": "Invalid authorization request. You can close this page and return to your device.",
   "authorization-pending": "Authorization pending. Please wait and do not close this page until the authorization is complete.",
-  "authorization-error": "An error occurred during the authorization process. You can close this page and return to your device."
+  "authorization-error": "An error occurred during the authorization process. You can close this page and return to your device.",
+  "Require passkey sign-in": "Require passkey sign-in",
+  "Disable password-only sign-in for this account. You can sign in with a registered passkey.": "Disable password-only sign-in for this account. You can sign in with a registered passkey.",
+  "Add a passkey before enabling this option.": "Add a passkey before enabling this option.",
+  "On": "On",
+  "Off": "Off",
+  "Confirm passkey sign-in change": "Confirm passkey sign-in change",
+  "Password sign-in will be disabled for this account. Make sure you can access your registered passkey before continuing.": "Password sign-in will be disabled for this account. Make sure you can access your registered passkey before continuing.",
+  "Password sign-in will be enabled again for this account. Continue only if you want to allow password login.": "Password sign-in will be enabled again for this account. Continue only if you want to allow password login.",
+  "Disable password sign-in": "Disable password sign-in",
+  "Enable password sign-in": "Enable password sign-in",
+  "Unable to update passkey sign-in preference.": "Unable to update passkey sign-in preference.",
+  "Register at least one passkey before requiring passkey sign-in.": "Register at least one passkey before requiring passkey sign-in.",
+  "Password sign-in is disabled for this account. Use a passkey.": "Password sign-in is disabled for this account. Use a passkey."
 }

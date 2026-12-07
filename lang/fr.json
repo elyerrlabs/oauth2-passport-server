@@ -1100,5 +1100,18 @@
   "authorization-expired": "L’autorisation a expiré. Vous pouvez fermer cette page et retourner à votre appareil.",
   "authorization-invalid": "La demande d’autorisation n’est pas valide. Vous pouvez fermer cette page et retourner à votre appareil.",
   "authorization-pending": "Autorisation en attente. Veuillez patienter et ne fermez pas cette page avant la fin du processus d’autorisation.",
-  "authorization-error": "Une erreur est survenue lors du processus d’autorisation. Vous pouvez fermer cette page et retourner à votre appareil."
+  "authorization-error": "Une erreur est survenue lors du processus d’autorisation. Vous pouvez fermer cette page et retourner à votre appareil.",
+  "Require passkey sign-in": "Exiger la connexion avec une clé d’accès",
+  "Disable password-only sign-in for this account. You can sign in with a registered passkey.": "Désactivez la connexion par mot de passe seul pour ce compte. Vous pourrez vous connecter avec une clé d’accès enregistrée.",
+  "Add a passkey before enabling this option.": "Ajoutez une clé d’accès avant d’activer cette option.",
+  "On": "Activé",
+  "Off": "Désactivé",
+  "Confirm passkey sign-in change": "Confirmer la modification de la connexion par clé d’accès",
+  "Password sign-in will be disabled for this account. Make sure you can access your registered passkey before continuing.": "La connexion par mot de passe sera désactivée pour ce compte. Assurez-vous de pouvoir accéder à votre clé d’accès enregistrée avant de continuer.",
+  "Password sign-in will be enabled again for this account. Continue only if you want to allow password login.": "La connexion par mot de passe sera réactivée pour ce compte. Continuez uniquement si vous souhaitez l’autoriser.",
+  "Disable password sign-in": "Désactiver la connexion par mot de passe",
+  "Enable password sign-in": "Activer la connexion par mot de passe",
+  "Unable to update passkey sign-in preference.": "Impossible de mettre à jour la préférence de connexion par clé d’accès.",
+  "Register at least one passkey before requiring passkey sign-in.": "Enregistrez au moins une clé d’accès avant d’exiger la connexion par clé d’accès.",
+  "Password sign-in is disabled for this account. Use a passkey.": "La connexion par mot de passe est désactivée pour ce compte. Utilisez une clé d’accès."
 }

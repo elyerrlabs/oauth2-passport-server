@@ -47,6 +47,7 @@ use Laravel\Fortify\RoutePath;
 use Laravel\Passkeys\Http\Controllers\PasskeyConfirmationController;
 use Laravel\Passkeys\Http\Controllers\PasskeyLoginController;
 use Laravel\Passkeys\Http\Controllers\PasskeyRegistrationController;
+use App\Http\Controllers\Web\Auth\PasskeyOnlyLoginController;
 
 
 Route::group([
@@ -155,6 +156,10 @@ Route::group([
     // Two Factor Authentication...
     if (Features::enabled(Features::twoFactorAuthentication())) {
 
+        Route::put('/user/passkey-only-login', [PasskeyOnlyLoginController::class, 'update'])
+            ->middleware([config('fortify.auth_middleware', 'auth') . ':' . config('fortify.guard')])
+            ->name('passkey-only-login.update');
+
         if (!Route::has('two-factor.login')) {
             Route::get(RoutePath::for('two-factor.login', '/two-factor-challenge'), [TwoFactorAuthenticatedSessionController::class, 'create'])
                 ->middleware(['guest:' . config('fortify.guard')])
@@ -240,7 +245,7 @@ Route::group([
             ->middleware([...$passkeyManagementMiddleware, ...$passkeyThrottle])
             ->name('passkey.store');
 
-        Route::delete(RoutePath::for('passkey.destroy', '/user/passkeys/{passkey}'), [PasskeyRegistrationController::class, 'destroy'])
+        Route::delete(RoutePath::for('passkey.destroy', '/user/passkeys/{passkey}'), [PasskeyOnlyLoginController::class, 'destroy'])
             ->middleware([...$passkeyManagementMiddleware, ...$passkeyThrottle])
             ->name('passkey.destroy');
     }
