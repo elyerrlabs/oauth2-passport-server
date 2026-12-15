@@ -39,8 +39,14 @@ class FortifyServiceProvider extends ServiceProvider
         $keyGenerationCommands = ['two-factor:key-generate', 'passkeys:user-handle-secret'];
         $isGeneratingKey = $this->app->runningInConsole()
             && array_intersect($keyGenerationCommands, $_SERVER['argv'] ?? []) !== [];
+        // Composer runs package:discover while building the image, before the
+        // deployment environment (and its secrets) is available. Keep secret
+        // validation for actual application requests and other Artisan commands.
+        $isDiscoveringPackages = $this->app->runningInConsole()
+            && in_array('package:discover', $_SERVER['argv'] ?? [], true);
+        $shouldValidateSecrets = ! $isGeneratingKey && ! $isDiscoveringPackages;
 
-        if ((! is_string($twoFactorKey) || $twoFactorKey === '') && ! $isGeneratingKey) {
+        if ((! is_string($twoFactorKey) || $twoFactorKey === '') && $shouldValidateSecrets) {
             throw new \RuntimeException('TWO_FACTOR_ENCRYPTION_KEY has not been generated. Run php artisan two-factor:key-generate, then php artisan config:clear.');
         }
 
@@ -50,7 +56,7 @@ class FortifyServiceProvider extends ServiceProvider
             }
 
             if (! is_string($twoFactorKey) || ! Encrypter::supported($twoFactorKey, $cipher)) {
-                if (! $isGeneratingKey) {
+                if ($shouldValidateSecrets) {
                     throw new \RuntimeException('TWO_FACTOR_ENCRYPTION_KEY is invalid for the configured cipher. Remove the invalid value, run php artisan two-factor:key-generate, then run php artisan config:clear.');
                 }
             } else {
@@ -63,7 +69,7 @@ class FortifyServiceProvider extends ServiceProvider
         }
 
         $userHandleSecret = config('fortify.passkeys.user_handle_secret');
-        if (Features::enabled(Features::passkeys()) && (! is_string($userHandleSecret) || strlen($userHandleSecret) < 32) && ! $isGeneratingKey) {
+        if (Features::enabled(Features::passkeys()) && (! is_string($userHandleSecret) || strlen($userHandleSecret) < 32) && $shouldValidateSecrets) {
             throw new \RuntimeException('PASSKEYS_USER_HANDLE_SECRET must contain at least 32 characters. Run php artisan passkeys:user-handle-secret, then php artisan config:clear. If an invalid value is already configured, remove it before generating a replacement.');
         }
 
