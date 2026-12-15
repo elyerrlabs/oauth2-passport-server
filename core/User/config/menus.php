@@ -113,9 +113,9 @@ return [
                 'service' => true,
             ],
 
-            '2fa' => [
-                'id' => '2fa',
-                'name' => 'Two Factor Authorization',
+            'security' => [
+                'id' => 'security',
+                'name' => 'Security',
                 'route' => 'user.twoFactor',
                 'icon' => 'mdi mdi-two-factor-authentication',
                 'service' => true,
