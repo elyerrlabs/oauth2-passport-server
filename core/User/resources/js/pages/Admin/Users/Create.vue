@@ -308,8 +308,20 @@ const getCountries = async () => {
             params: { order_by: "name_en", order_type: "asc" },
         });
         if (res.status === 200) {
-            countries.value = res.data;
-            dial_codes.value = res.data;
+            const uniqueCountries = res.data.filter(
+                (country, index, all) =>
+                    country.name_en &&
+                    all.findIndex((item) => item.name_en === country.name_en) === index,
+            );
+
+            countries.value = uniqueCountries;
+            // Several countries share a calling code. The dial-code select is
+            // keyed by dial_code, so only expose one option for each code.
+            dial_codes.value = uniqueCountries.filter(
+                (country, index, all) =>
+                    country.dial_code &&
+                    all.findIndex((item) => item.dial_code === country.dial_code) === index,
+            );
         }
     } catch (e) {
         if (e?.response?.data?.message) {
