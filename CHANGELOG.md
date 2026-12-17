@@ -25,6 +25,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Changelog
 
+## Unrelease
+
+### Fixed
+
+- Fix Docker image build failure during Composer package discovery
+- Rename menu Two Factor Autorizato to Security
+- Fixed duplicate country and dial code options in the admin user form.
+- Fixed user creation redirect to open the new user’s edit page.
+
+---
+
 ## [v9.1.1]
 
 ### Added
