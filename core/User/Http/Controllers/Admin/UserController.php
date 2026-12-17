@@ -96,7 +96,7 @@ class UserController extends WebController
     {
         $data = $this->userService->create($request->toArray());
 
-        return redirect()->route('user.admin.users.show', ['user' => $data->id])->with('status', __('User created successfully'));
+        return redirect()->route('user.admin.users.edit', ['user' => $data->id])->with('status', __('User created successfully'));
     }
 
     /**
