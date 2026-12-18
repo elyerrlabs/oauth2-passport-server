@@ -95,7 +95,7 @@ class AuthorizationController extends Controller
         if ($this->guard->guest()) {
             if ($prompt->contains('none')) {
                 throw OAuthServerException::loginRequired($authRequest);
-            } elseif ($prompt->contains('intenal')) {
+            } elseif ($prompt->contains('internal')) {
                 return $this->internalPrompt($authRequest, $psrResponse);
             } else {
                 $this->promptForLogin($request);
