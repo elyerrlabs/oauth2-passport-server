@@ -84,7 +84,7 @@ class CheckForAnyScope extends middleware
          */
 
         // Retrieve the all scopes available for this users
-        $userScopes = $this->scopes(false)->pluck('id')->toArray();
+        $userScopes = $this->scopes(true, false)->pluck('id')->toArray();
 
         // Intersect the owner scope with incoming scopes
         if (!empty($userScopes) && count(array_intersect($userScopes, $scopes)) > 0) {

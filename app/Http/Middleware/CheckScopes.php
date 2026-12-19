@@ -84,7 +84,7 @@ class CheckScopes extends Middleware
          */
 
         // Retrieve the owner scopes
-        $userScopes = $this->scopes(false)->pluck('id')->toArray();
+        $userScopes = $this->scopes(true, false)->pluck('id')->toArray();
 
         // Checking the incoming scopes exist in the user scopes
         if (!empty($userScopes) && empty(array_diff($scopes, $userScopes))) {
