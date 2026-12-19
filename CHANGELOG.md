@@ -27,6 +27,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Unrelease
 
+### Feat
+- Add client credential grant type support for OAuth2 
+
 ### Fixed
 
 - Fix Docker image build failure during Composer package discovery

@@ -28,6 +28,7 @@ namespace App\Http\Requests\Client;
  */
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class StoreRequest extends FormRequest
 {
@@ -49,11 +50,12 @@ class StoreRequest extends FormRequest
         return [
             'name' => 'required|max:191',
             'redirect' => [
-                'required_if:enableDeviceFlow,false',
+                'required_without_all:enableDeviceFlow,enableClientCredentials',
                 function ($attribute, $value, $fail) {
                     $urls = explode(',', $value);
 
-                    if ((bool) $this->input('enableDeviceFlow', false) == false) {
+                    if (!(bool) $this->input('enableDeviceFlow', false)
+                        && !(bool) $this->input('enableClientCredentials', false)) {
                         foreach ($urls as $url) {
                             $url = trim($url);
                             if (!preg_match('/^(https?:\/\/)/i', $url)) {
@@ -69,6 +71,26 @@ class StoreRequest extends FormRequest
             ],
             'confidential' => 'boolean',
             'enableDeviceFlow' => 'boolean',
+            'enableClientCredentials' => 'boolean',
         ];
+    }
+
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            if ($this->boolean('enableClientCredentials') && $this->boolean('enableDeviceFlow')) {
+                $validator->errors()->add(
+                    'enableClientCredentials',
+                    __('Client Credentials Flow cannot be combined with Device Authorization Flow.')
+                );
+            }
+
+            if ($this->boolean('enableClientCredentials') && !$this->boolean('confidential')) {
+                $validator->errors()->add(
+                    'confidential',
+                    __('Client Credentials Flow requires a confidential client.')
+                );
+            }
+        }];
     }
 }

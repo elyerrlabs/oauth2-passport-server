@@ -57,13 +57,13 @@ class ClientAdminTransformer extends TransformerAbstract
      * @return array
      */
     public function transform(Client $client)
-    {
+    { 
         return [
             "id" => $client->id,
             "name" => $client->name,
             "secret" => $client->plainSecret ?: $client->secret,
             "confidential" => $client->secret ? true : false,
-            "enable_device_flow" => $client->enable_device_flow,
+            "enable_device_flow" => $client->hasGrantType("urn:ietf:params:oauth:grant-type:device_code") ? true : false,
             "provider" => $client->provider,
             "created_by" => [
                 'name' => $client->owner->name ?? null,

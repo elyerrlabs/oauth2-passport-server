@@ -77,7 +77,7 @@ final class DiscoveryController extends \OpenIDConnect\Laravel\DiscoveryControll
         // See PassportServiceProvider for grant types that cannot be disabled
         $grants = [
             'authorization_code', // Cannot be disabled in Passport
-            // 'client_credentials', // Cannot be disabled in Passport
+            'client_credentials', // Cannot be disabled in Passport
             'refresh_token',  // Cannot be disabled in Passport
         ];
 

@@ -28,27 +28,88 @@ namespace App\Http\Middleware;
  */
  
 use App\Repositories\Traits\Scopes;
-use Elyerr\ApiResponse\Exceptions\ReportError;
+use Illuminate\Support\Facades\Auth;
+use Laravel\Passport\AccessToken;
+use Laravel\Passport\Contracts\ScopeAuthorizable;
+use Laravel\Passport\Exceptions\AuthenticationException;
 use Laravel\Passport\Exceptions\MissingScopeException;
-use Laravel\Passport\Http\Middleware\CheckToken as middleware;
+use Laravel\Passport\Http\Middleware\ValidateToken;
+use Laravel\Passport\Passport;
 
-class CheckClientCredentials extends middleware
+class CheckClientCredentials extends ValidateToken
 {
     use Scopes;
 
     /**
-     * Validate token credentials.
+     * Validate user or client credentials authorization.
      *
-     * @param  \Laravel\Passport\Token  $token
-     * @param  array  $scopes
-     * @return void
+     * User tokens are authorized using the user's assigned scopes.
+     * Client credentials tokens are authorized using their granted scopes.
      *
-     * @throws \Laravel\Passport\Exceptions\MissingScopeException
+     * All required scopes must be available.
+     *
+     * @throws AuthenticationException
+     * @throws MissingScopeException
      */
-    protected function validateScopes($token, $scopes)
+    protected function validate(ScopeAuthorizable $token, string ...$params): void
     {
-        //Disable temporarily
-        throw new ReportError(__("You do not have the necessary permissions to perform this action"), 403);
-    }
+        if (
+            !$token instanceof AccessToken
+            || !$token->client
+            || $token->revoked
+        ) {
+            throw new AuthenticationException;
+        }
 
+        /*
+         * User authorization
+         */
+
+        $user = $token->user;
+
+        if ($user) {
+
+            // Set the token owner as the current request user.
+            Auth::setUser($user);
+
+            // Administrators have top-level access.             
+            if ($user->isAdmin()) {
+                return;
+            }
+
+            // Retrieve the scopes assigned to the authenticated user.
+            $userScopes = $this->scopes(true, false)->pluck('id')->toArray();
+
+            // Every required scope must be assigned to the user.
+            foreach ($params as $scope) {
+                if (!in_array($scope, $userScopes, true)) {
+                    throw new MissingScopeException($scope);
+                }
+            }
+
+            return;
+        }
+
+        /*
+         * Client Credentials authorization
+         */
+
+        if (!$token->client->hasGrantType('client_credentials')) {
+            throw new AuthenticationException;
+        }
+
+        // Ensure all token scopes are registered in Passport.
+        $availableScopes = Passport::scopeIds();
+
+        if (!empty(array_diff($token->scopes, $availableScopes))) {
+            throw new AuthenticationException;
+        }
+
+        // Every required scope must be granted to the client token.
+        foreach ($params as $scope) {
+            if ($token->cant($scope)) {
+                throw new MissingScopeException($scope);
+            }
+        }
+    }
 }

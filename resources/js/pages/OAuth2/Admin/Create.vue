@@ -75,7 +75,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
                     <!-- Redirect URI -->
                     <v-input
-                        v-if="!form.enableDeviceFlow"
+                        v-if="!form.enableDeviceFlow && !form.enableClientCredentials"
                         v-model="form.redirect"
                         :label="__('Redirect URI')"
                         :required="true"
@@ -90,7 +90,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                             v-model="form.confidential"
                             :label="__('Confidential Client')"
                             :error="errors.confidential"
-                            :disabled="loading || item?.id ? true : false"
+                            :disabled="loading || item?.id || form.enableClientCredentials ? true : false"
                         />
 
                         <!-- Switch Description -->
@@ -129,6 +129,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                         </div>
                     </div>
 
+                    <!-- Client Credentials Flow -->
+                    <div class="space-y-3">
+                        <v-switch
+                            v-model="form.enableClientCredentials"
+                            :label="__('Client Credentials Flow')"
+                            :error="errors.enableClientCredentials"
+                            :disabled="loading || item?.id"
+                        />
+                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                            {{ __('Use this for machine-to-machine authentication with a client ID and secret. No redirect URI is required.') }}
+                        </p>
+                    </div>
+
                     <!-- Device Flow Switch -->
                     <div class="space-y-3">
                         <v-switch
@@ -136,7 +149,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                             :label="__('Device Authorization Flow')"
                             :error="errors.enableDeviceFlow"
                             :disabled="
-                                loading || form.confidential || item?.id
+                                loading || form.confidential || form.enableClientCredentials || item?.id
                                     ? true
                                     : false
                             "
@@ -393,6 +406,7 @@ const form = ref({
     redirect: null,
     confidential: false, // Default to true for better security
     enableDeviceFlow: false, // Default to false
+    enableClientCredentials: false,
 });
 const errors = ref({});
 const client = ref({});
@@ -401,7 +415,7 @@ const loading = ref(false);
 const isFormValid = computed(() => {
     return (
         form.value.name.trim() &&
-        (form.value.enableDeviceFlow || form.value.redirect?.trim())
+        (form.value.enableDeviceFlow || form.value.enableClientCredentials || form.value.redirect?.trim())
     );
 });
 
@@ -410,6 +424,18 @@ watch(
     (confidential) => {
         if (confidential) {
             form.value.enableDeviceFlow = false;
+        }
+    },
+);
+
+watch(
+    () => form.value.enableClientCredentials,
+    (enabled) => {
+        if (enabled) {
+            form.value.confidential = true;
+            form.value.enableDeviceFlow = false;
+            form.value.redirect = '';
+            delete errors.value.redirect;
         }
     },
 );
@@ -437,6 +463,7 @@ const clean = () => {
         redirect: null,
         confidential: false,
         enableDeviceFlow: false,
+        enableClientCredentials: false,
     };
     loading.value = false;
 };
@@ -449,6 +476,7 @@ const open = () => {
         form.value.redirect = props.item.redirect;
         form.value.confidential = props.item.confidential;
         form.value.enableDeviceFlow = props.item.enableDeviceFlow;
+        form.value.enableClientCredentials = props.item.grant_types?.includes?.('client_credentials') ?? false;
     }
 
     dialog.value = true;

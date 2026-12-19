@@ -63,6 +63,7 @@ class ClientTransformer extends TransformerAbstract
             "name" => $client->name,
             "secret" => $client->plainSecret ?: $client->secret,
             "confidential" => $client->secret ? true : false,
+            "enable_device_flow" => $client->hasGrantType("urn:ietf:params:oauth:grant-type:device_code") ? true : false,
             "provider" => $client->provider,
             "redirect_uris" => $client->redirect_uris,
             "redirect" => implode(", ", $client->redirect_uris),

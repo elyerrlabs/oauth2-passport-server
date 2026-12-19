@@ -183,24 +183,50 @@ final class OauthClientService
     public function createNewClient(array $data, bool $private = true)
     {
         $enableDeviceFlow = (bool) ($data['enableDeviceFlow'] ?? false);
+        $enableClientCredentials = (bool) ($data['enableClientCredentials'] ?? false);
+
+        if ($enableDeviceFlow && $enableClientCredentials) {
+            throw new ReportError(
+                __('Client Credentials Flow cannot be combined with Device Authorization Flow.'),
+                422
+            );
+        }
 
         // Device Flow applications must use public clients.
         $confidential = $enableDeviceFlow
             ? false
             : (bool) ($data['confidential'] ?? true);
 
-        $redirectUris = array_values(array_filter(
-            array_map('trim', explode(',', $data['redirect'] ?? ''))
-        ));
+        if ($enableClientCredentials && !$confidential) {
+            throw new ReportError(__('Client Credentials Flow requires a confidential client.'), 422);
+        }
 
-        $client = $this->createAuthorizationCodeGrantClient(
-            $data['name'],
-            $redirectUris,
-            $confidential,
-            auth()->user(),
-            $enableDeviceFlow,
-            $private
-        );
+        $redirectUris = $enableClientCredentials
+            ? []
+            : array_values(array_filter(
+                array_map('trim', explode(',', $data['redirect'] ?? ''))
+            ));
+
+        if ($enableClientCredentials) {
+            $client = $this->create(
+                $data['name'],
+                ['client_credentials'],
+                [],
+                null,
+                true,
+                auth()->user(),
+                $private
+            );
+        } else {
+            $client = $this->createAuthorizationCodeGrantClient(
+                $data['name'],
+                $redirectUris,
+                $confidential,
+                auth()->user(),
+                $enableDeviceFlow,
+                $private
+            );
+        }
 
         // Configure client credentials and OpenID Connect.
         $client->secret = $client->plainSecret;

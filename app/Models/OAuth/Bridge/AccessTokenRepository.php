@@ -45,7 +45,10 @@ class AccessTokenRepository extends \OpenIDConnect\Repositories\AccessTokenRepos
         // Generate data to create token
         $data = [
             'id' => $accessTokenEntity->getIdentifier(),
-            'user_id' => $accessTokenEntity->getUserIdentifier(),
+            // Client credentials tokens have no resource owner. The League
+            // entity can return an empty string here, but PostgreSQL UUID
+            // columns require NULL for an absent user identifier.
+            'user_id' => $accessTokenEntity->getUserIdentifier() ?: null,
             'client_id' => $clientId,
             'revoked' => false,
             'created_at' => new DateTime,
