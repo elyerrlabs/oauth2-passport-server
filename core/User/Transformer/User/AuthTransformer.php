@@ -78,8 +78,7 @@ class AuthTransformer extends TransformerAbstract
             'verified' => format_date($user->email_verified_at),
             'created' => format_date($user->created_at),
             'updated' => format_date($user->updated_at),
-            'disabled' => format_date($user->deleted_at),
-            'last_connected' => format_date($user->last_connected),
+            'disabled' => format_date($user->deleted_at), 
             'two_factor_enabled' => !empty($user->two_factor_secret) && !empty($user->two_factor_confirmed_at),
             'links' => [
                 'update' => route('user.update'),

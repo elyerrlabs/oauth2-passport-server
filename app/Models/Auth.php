@@ -347,16 +347,6 @@ class Auth extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
-     * Updated the las connection
-     * @return void
-     */
-    public function lastConnected()
-    {
-        $this->last_connected = now();
-        $this->push();
-    }
-
-    /**
      * Retrieve the passport providers
      * @throws \LogicException
      * @return string
