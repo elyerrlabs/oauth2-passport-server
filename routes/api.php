@@ -26,12 +26,34 @@
  */
 
 use App\Http\Controllers\Api\Public\CountriesController;
+use App\Http\Controllers\Api\Credentials\ValidationController;
 use App\Http\Controllers\Api\Public\LocaleController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Passport\Http\Controllers\AccessTokenController;
 use Laravel\Passport\Http\Controllers\DeviceCodeController;
 
 Route:: as('api.')->group(function () {
+
+    /**
+     * Gateways to grant access
+     */
+    Route::group(
+        [
+            'prefix' => 'gateway',
+            'as' => 'gateway.',
+            'middleware' => ['throttle:system:general:gateway']
+        ],
+        function () {
+
+            Route::get('/check-authentication', [ValidationController::class, 'checkAuthentication'])->name('check.auth');
+            Route::get('/check-any-scope', [ValidationController::class, 'checkAnyScope'])->name('check.any_scope');
+            Route::get('/check-all-scopes', [ValidationController::class, 'checkAllScopes'])->name('check.all_scopes');
+            Route::get('/check-client-credentials', [ValidationController::class, 'checkClientCredentials'])->name('check.client_credentials');
+            Route::get('/check-token', [ValidationController::class, 'checkToken'])->name('check.token');
+            Route::get('/user', [ValidationController::class, 'user'])->name('user.info');
+            Route::get('/access', [ValidationController::class, 'access'])->name('user.scopes');
+        }
+    );
 
     /**
      * Oauth Routes to get credentials
