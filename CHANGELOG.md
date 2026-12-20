@@ -29,6 +29,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ### Feat
 - Add client credential grant type support for OAuth2 
+- Add credential validation gateway endpoints
+    - Add authentication validation endpoint
+    - Add any-scope and all-scopes validation endpoints
+    - Add client credentials and token validation endpoints
+    - Add authenticated user information endpoint
+    - Add available user scopes endpoint
+    - Apply dedicated gateway rate limiting
 
 ### Fixed
 
@@ -36,6 +43,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Rename menu Two Factor Autorizato to Security
 - Fixed duplicate country and dial code options in the admin user form.
 - Fixed user creation redirect to open the new user’s edit page.
+- Updated CheckScopes and CheckForAnyScope middleware to filter scopes based on API key compatibility, ensuring only scopes enabled for API key usage are available for authorization.
 
 ---
 
