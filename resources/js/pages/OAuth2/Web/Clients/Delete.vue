@@ -221,7 +221,11 @@ const destroy = async () => {
             $notify.success(__("OAuth client deleted successfully"));
         },
         onError: (e) => {
-            console.log(e);
+
+            if (e?.message) {
+                $notify.error(e.message);
+            }
+            
         },
         onFinish: () => {
             loading.value = false;

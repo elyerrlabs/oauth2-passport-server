@@ -217,7 +217,11 @@ const disable = async () => {
             emit("updated", true);
         },
         onError: (e) => {
-            console.log(e);
+
+            if (e?.message) {
+                $notify.error(e.message);
+            }
+            
         },
         onFinish: () => {
             loading.value = false;
@@ -237,7 +241,11 @@ const enable = async () => {
             emit("updated", true);
         },
         onError: (e) => {
-            console.log(e);
+
+            if (e?.message) {
+                $notify.error(e.message);
+            }
+            
         },
         onFinish: () => {
             loading.value = false;

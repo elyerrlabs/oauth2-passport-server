@@ -261,10 +261,15 @@ const add = async () => {
     form.post(props.item.scope.links.assign, {
         forceFormData: true,
         preserveScroll: true,
-        preserveState: true, 
+        preserveState: true,
         onSuccess: (res) => {
             $notify.success(__("Scope assigned successfully"));
-            emits("created"); 
+            emits("created");
+        },
+        onError: (e) => {
+            if (e?.message) {
+                $notify.error(e.message);
+            }
         },
         onFinish: () => {
             loading.value = false;

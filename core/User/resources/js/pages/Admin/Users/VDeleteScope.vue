@@ -273,7 +273,11 @@ const revokeScope = async () => {
             confirmationText.value = "";
         },
         onError: (e) => {
-            console.log(e);
+
+            if (e?.message) {
+                $notify.error(e.message);
+            }
+            
         },
         onFinish: () => {
             processing.value = false;

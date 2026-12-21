@@ -206,7 +206,11 @@ const createPersonalAccessClient = async () => {
             close();
         },
         onError: (e) => {
-            console.log(e);
+
+            if (e?.message) {
+                $notify.error(e.message);
+            }
+            
         },
         onFinish: () => {
             loading.value = false;

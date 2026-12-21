@@ -120,7 +120,11 @@ const deleteSession = () => {
             dialog.value = false;
         },
         onError: (e) => {
-            console.log(e);
+
+            if (e?.message) {
+                $notify.error(e.message);
+            }
+            
         },
     });
 };

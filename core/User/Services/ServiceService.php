@@ -172,11 +172,11 @@ class ServiceService
         $model = $this->serviceRepository->find($id);
 
         if (empty($model)) {
-            new ReportError(__("This resource can not be found"), 404);
+         throw   new ReportError(__("This resource can not be found"), 404);
         }
 
         if ((bool) $model->system) {
-            new ReportError(
+          throw  new ReportError(
                 __("This is a system service and cannot be modified. If you believe this is an error, please contact the administrator."),
                 403
             );
@@ -199,11 +199,11 @@ class ServiceService
         $model = $this->serviceRepository->find($id);
 
         if ((bool) $model->system) {
-            new ReportError(__("This action cannot be completed because this service is a system service and cannot be deleted."), 403);
+           throw new ReportError(__("This action cannot be completed because this service is a system service and cannot be deleted."), 403);
         }
 
-        if (count($model->scopes) > 0) {
-            new ReportError(__("This action can't be done"), 403);
+        if ($model->scopes()->exists()) {
+           throw new ReportError(__("This action can't be done"), 403);
         }
 
         $model->delete();

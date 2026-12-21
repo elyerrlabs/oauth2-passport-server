@@ -232,7 +232,11 @@ const destroy = async () => {
             $notify.success(__("API key has been permanently deleted"));
         },
         onError: (e) => {
-            console.log(e);
+
+            if (e?.message) {
+                $notify.error(e.message);
+            }
+            
         },
         onFinish: () => {
             loading.value = false;

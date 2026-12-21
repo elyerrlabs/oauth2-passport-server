@@ -607,7 +607,11 @@ const UserScopes = () => {
             user_scopes.value = res.props.data.data;
         },
         onError: (e) => {
-            console.log(e);
+
+            if (e?.message) {
+                $notify.error(e.message);
+            }
+            
         },
     });
 };

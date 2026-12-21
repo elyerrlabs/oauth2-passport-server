@@ -231,7 +231,11 @@ const createService = async () => {
             dialog.value = false;
         },
         onError: (e) => {
-            console.log(e);
+
+            if (e?.message) {
+                $notify.error(e.message);
+            }
+            
         },
         onFinish: () => {
             loading.value = false;
@@ -250,7 +254,11 @@ const updateService = async () => {
             dialog.value = false;
         },
         onError: (e) => {
-            console.log(e);
+
+            if (e?.message) {
+                $notify.error(e.message);
+            }
+            
         },
         onFinish: () => {
             loading.value = false;

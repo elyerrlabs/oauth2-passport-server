@@ -324,6 +324,13 @@ const update = () => {
             $notify.success(__("Information has been updated successfully"));
             window.location.reload();
         },
+         onError: (e) => {
+
+            if (e?.message) {
+                $notify.error(e.message);
+            }
+            
+        },
         onFinish: () => {
             loading.value = false;
         },

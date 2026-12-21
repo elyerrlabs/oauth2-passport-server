@@ -187,7 +187,9 @@ const createGroup = () => {
             emit("created");
         },
         onError: (e) => {
-            console.log(e);
+            if (e?.message) {
+                $notify.error(e.message);
+            }
         },
         onFinish: () => {
             processing.value = false;
@@ -205,7 +207,9 @@ const updateGroup = async () => {
             emit("updated");
         },
         onError: (e) => {
-            console.log(e);
+            if (e?.message) {
+                $notify.error(e.message);
+            }
         },
         onFinish: () => {
             processing.value = false;

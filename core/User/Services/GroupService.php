@@ -128,11 +128,11 @@ class GroupService
         $model = $this->groupRepository->find($id);
 
         if (empty($model)) {
-            new ReportError(__("This group can not be found"), 404);
+           throw new ReportError(__("This group can not be found"), 404);
         }
 
         if ((bool) $model->system) {
-            new ReportError(
+           throw new ReportError(
                 __("This is a system group and cannot be modified. If you believe this is an error, please contact the administrator."),
                 403
             );
@@ -154,14 +154,14 @@ class GroupService
         $model = $this->groupRepository->find($id);
 
         if ((bool) $model->system) {
-            new ReportError(
+            throw new ReportError(
                 __("This is a system group and cannot be deleted. If you believe this is an error, please contact the administrator."),
                 403
             );
         }
 
-        if ($model->services()->count() === 0 && $model->users()->count()) {
-            new ReportError(
+        if ($model->services()->exists() || $model->users()->exists()) {
+           throw new ReportError(
                 __("This action cannot be completed because this group is currently in use by another resource."),
                 403
             );

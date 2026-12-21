@@ -75,9 +75,9 @@ class ServiceController extends WebController
      */
     public function store(ServiceStoreRequest $request)
     {
-        $this->serviceService->create($request->toArray());
+        $service = $this->serviceService->create($request->toArray());
 
-        return redirect()->route('user.admin.services.index')->with('status', __('Service created successfully'));
+        return redirect()->route('user.admin.services.scopes.index', ['service' => $service->id])->with('status', __('Service created successfully'));
     }
 
     /**
@@ -88,9 +88,9 @@ class ServiceController extends WebController
      */
     public function update(ServiceUpdateRequest $request, string $id)
     {
-        $this->serviceService->update($id, $request->toArray());
+       $service = $this->serviceService->update($id, $request->toArray());
 
-        return redirect()->route('user.admin.services.index')->with('status', __('Service updated successfully'));
+        return redirect()->route('user.admin.services.scopes.index', ['service' => $service->id])->with('status', __('Service updated successfully'));
     }
 
     /**

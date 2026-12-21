@@ -250,7 +250,11 @@ const getUsers = async () => {
             loadData(res.props.data);
         },
         onError: (e) => {
-            console.log(e);
+
+            if (e?.message) {
+                $notify.error(e.message);
+            }
+            
         },
         onFinish: () => {
             loading.value = false;

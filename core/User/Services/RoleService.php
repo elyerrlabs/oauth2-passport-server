@@ -108,14 +108,14 @@ class RoleService
         $model = $this->roleRepository->find($id);
 
         if (empty($model)) {
-            new ReportError(
+          throw  new ReportError(
                 __("This resource can not be found"),
                 404
             );
         }
 
         if ((bool) $model->system) {
-            new ReportError(
+           throw new ReportError(
                 __("This is a system role and cannot be modified. If you believe this is an error, please contact the administrator."),
                 403
             );
@@ -138,14 +138,14 @@ class RoleService
         $model = $this->roleRepository->find($id);
 
         if ((bool) $model->system) {
-            new ReportError(
+          throw  new ReportError(
                 __("This is a system role and cannot be deleted. If you believe this is an error, please contact the administrator."),
                 403
             );
         }
 
-        if ($model->scopes()->count() > 0) {
-            new ReportError(__("This action cannot be completed because this role is currently assigned to one or more scopes and cannot be deleted."), 403);
+        if ($model->scopes()->exists()) {
+           throw new ReportError(__("This action cannot be completed because this role is currently assigned to one or more scopes and cannot be deleted."), 403);
         }
 
         $model->delete();

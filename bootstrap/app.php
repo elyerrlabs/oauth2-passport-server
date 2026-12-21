@@ -74,6 +74,12 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (Throwable $e, Request $request) {
 
+            if ($request->header('X-Inertia')) {
+                return back()->withErrors([
+                    'message' => $e->getMessage(),
+                ]);
+            }
+
             if ($e instanceof ValidationException) {
 
                 $errors = $e->errors();
@@ -103,12 +109,10 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             if ($e instanceof NotFoundHttpException && request()->acceptsHtml()) {
-
                 if (request()->path() === '/') {
                     return redirect()->route('login');
                 }
-
-                return redirect('/');
+                return response()->view('errors.404', ['nonce' => ''], 404);
             }
 
             if ($e instanceof OAuthAuthenticationException) {
@@ -116,20 +120,16 @@ return Application::configure(basePath: dirname(__DIR__))
                 return redirectToHome();
             }
 
-            if ($e instanceof ModelNotFoundException) {
-                throw new ReportError(__("Model not be found"), 404);
-            }
-
             if ($e instanceof TokenMismatchException) {
+                if ($request->acceptsHtml()) {
+                    return response()->view('errors.419', ['nonce' => ''], 419);
+                }
+
                 throw new ReportError(__($e->getMessage()), 419);
             }
 
             if ($e instanceof BadRequestHttpException) {
                 throw new ReportError(__($e->getMessage()), 400);
-            }
-
-            if ($e instanceof AuthorizationException) {
-                throw new ReportError(__("Don't have the access rights"), 403);
             }
 
             if ($e instanceof AccessDeniedHttpException) {

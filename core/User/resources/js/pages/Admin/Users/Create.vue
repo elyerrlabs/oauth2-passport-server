@@ -268,7 +268,11 @@ const createUser = () => {
             $notify.success(__("User created successfully"));
         },
         onError: (e) => {
-            console.log(e);
+
+            if (e?.message) {
+                $notify.error(e.message);
+            }
+            
         },
         onFinish: () => {
             loading.value = false;
@@ -286,7 +290,11 @@ const updateUser = () => {
             $notify.success(__("User updated successfully"));
         },
         onError: (e) => {
-            console.log(e);
+
+            if (e?.message) {
+                $notify.error(e.message);
+            }
+            
         },
         onFinish: () => {
             loading.value = false;

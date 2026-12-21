@@ -225,7 +225,11 @@ const destroy = () => {
             confirmationText.value = "";
         },
         onError: (e) => {
-            console.log(e);
+
+            if (e?.message) {
+                $notify.error(e.message);
+            }
+            
         },
         onFinish: () => {
             loading.value = false;

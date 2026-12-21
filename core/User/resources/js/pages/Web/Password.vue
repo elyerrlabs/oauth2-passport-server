@@ -448,6 +448,13 @@ function update() {
         onSuccess: () => {
             $notify.success(__("Password has been updated successfully"));
         },
+         onError: (e) => {
+
+            if (e?.message) {
+                $notify.error(e.message);
+            }
+            
+        },
         onFinish: () => {
             loading.value = false;
         },
