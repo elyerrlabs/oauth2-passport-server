@@ -36,6 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     - Add authenticated user information endpoint
     - Add available user scopes endpoint
     - Apply dedicated gateway rate limiting
+- Add connected devices listing to the account security section
 
 ### Fixed
 
