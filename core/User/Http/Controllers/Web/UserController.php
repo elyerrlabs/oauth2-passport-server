@@ -29,9 +29,11 @@ namespace Core\User\Http\Controllers\Web;
 
 
 use Core\User\Services\UserService;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Http\Controllers\WebController;
 use App\Services\SessionService;
+use App\Transformers\Session\SessionTransformer;
 use Core\User\Http\Requests\UserPersonalUpdateRequest;
 use Core\User\Http\Requests\UserPersonalPasswordRequest;
 use Laravel\Fortify\Features;
@@ -101,8 +103,14 @@ class UserController extends WebController
      * Show the form to type code 2fa
      * @return \Inertia\Response
      */
-    public function twoFactor()
+    public function twoFactor(Request $request)
     {
+
+        $devices = transformCollection(
+            $this->sessionService->searchForUser($request)->get(),
+            SessionTransformer::class
+        );
+
         // The passkeys settings panel should remain available for account management
         // whenever Fortify's passkeys feature is configured.
         $passkeysEnabled = Features::canManagePasskeys();
@@ -110,6 +118,7 @@ class UserController extends WebController
 
         // Load passkey credentials and the saved sign-in preference for the account security UI.
         return Inertia::render("Web/two-factor", [
+            'devices' => $devices,
             'passkeysEnabled' => $passkeysEnabled,
             'passkeys' => $passkeysEnabled
                 ? $user->passkeys()->latest()->get(['id', 'name', 'last_used_at', 'created_at'])

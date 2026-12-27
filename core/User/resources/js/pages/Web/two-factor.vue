@@ -508,45 +508,99 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 v-if="passkeysEnabled"
                 class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800"
             >
-                <div class="border-b border-slate-200 px-6 py-5 dark:border-slate-700 sm:px-8">
+                <div
+                    class="border-b border-slate-200 px-6 py-5 dark:border-slate-700 sm:px-8"
+                >
                     <div class="flex items-start gap-3">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
+                        <span
+                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300"
+                        >
                             <i class="mdi mdi-fingerprint text-2xl"></i>
                         </span>
                         <div>
-                            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">{{ __('Passkeys') }}</h2>
-                            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ __('Sign in securely with your device or a password manager.') }}</p>
+                            <h2
+                                class="text-lg font-semibold text-gray-900 dark:text-white"
+                            >
+                                {{ __("Passkeys") }}
+                            </h2>
+                            <p
+                                class="mt-1 text-sm text-gray-600 dark:text-gray-400"
+                            >
+                                {{
+                                    __(
+                                        "Sign in securely with your device or a password manager.",
+                                    )
+                                }}
+                            </p>
                         </div>
                     </div>
                 </div>
 
                 <div class="space-y-5 p-6 sm:p-8">
                     <!-- Changing this preference requires explicit confirmation before saving. -->
-                    <div class="flex flex-col gap-4 rounded-xl border border-slate-200 p-4 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between">
+                    <div
+                        class="flex flex-col gap-4 rounded-xl border border-slate-200 p-4 dark:border-slate-700 sm:flex-row sm:items-center sm:justify-between"
+                    >
                         <div>
-                            <h3 class="font-medium text-gray-900 dark:text-white">{{ __('Require passkey sign-in') }}</h3>
-                            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                                {{ passkeys.length ? __('Disable password-only sign-in for this account. You can sign in with a registered passkey.') : __('Add a passkey before enabling this option.') }}
+                            <h3
+                                class="font-medium text-gray-900 dark:text-white"
+                            >
+                                {{ __("Require passkey sign-in") }}
+                            </h3>
+                            <p
+                                class="mt-1 text-sm text-gray-600 dark:text-gray-400"
+                            >
+                                {{
+                                    passkeys.length
+                                        ? __(
+                                              "Disable password-only sign-in for this account. You can sign in with a registered passkey.",
+                                          )
+                                        : __(
+                                              "Add a passkey before enabling this option.",
+                                          )
+                                }}
                             </p>
                         </div>
                         <label class="inline-flex items-center gap-3">
-                            <span class="text-sm text-gray-700 dark:text-gray-300">{{ passkeyOnlyLogin ? __('On') : __('Off') }}</span>
+                            <span
+                                class="text-sm text-gray-700 dark:text-gray-300"
+                                >{{
+                                    passkeyOnlyLogin ? __("On") : __("Off")
+                                }}</span
+                            >
                             <input
                                 :checked="passkeyOnlyLogin"
                                 type="checkbox"
                                 class="h-5 w-5 rounded border-slate-300 text-violet-600 focus:ring-violet-500"
-                                :disabled="passkeyPreferenceLoading || (!passkeyOnlyLogin && !passkeys.length)"
+                                :disabled="
+                                    passkeyPreferenceLoading ||
+                                    (!passkeyOnlyLogin && !passkeys.length)
+                                "
                                 @change="updatePasskeyOnlyLogin"
                             />
                         </label>
                     </div>
 
-                    <div v-if="passkeyMessage" class="rounded-xl border px-4 py-3 text-sm" :class="passkeyMessageType === 'error' ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300' : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300'" role="status">
+                    <div
+                        v-if="passkeyMessage"
+                        class="rounded-xl border px-4 py-3 text-sm"
+                        :class="
+                            passkeyMessageType === 'error'
+                                ? 'border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300'
+                                : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300'
+                        "
+                        role="status"
+                    >
                         {{ passkeyMessage }}
                     </div>
 
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
-                        <v-input v-model="newPasskeyName" :label="__('Passkey name')" :placeholder="__('For example, My laptop')" class="flex-1" />
+                        <v-input
+                            v-model="newPasskeyName"
+                            :label="__('Passkey name')"
+                            :placeholder="__('For example, My laptop')"
+                            class="flex-1"
+                        />
                         <v-button
                             @click="registerPasskey"
                             :disabled="passkeyLoading || !newPasskeyName.trim()"
@@ -557,43 +611,259 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                         />
                     </div>
 
-                    <div v-if="!passkeys.length" class="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-gray-500 dark:border-slate-600 dark:text-gray-400">
-                        {{ __('No passkeys registered.') }}
+                    <div
+                        v-if="!passkeys.length"
+                        class="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-gray-500 dark:border-slate-600 dark:text-gray-400"
+                    >
+                        {{ __("No passkeys registered.") }}
                     </div>
 
-                    <ul v-else class="divide-y divide-slate-200 rounded-xl border border-slate-200 dark:divide-slate-700 dark:border-slate-700">
-                        <li v-for="passkey in passkeys" :key="passkey.id" class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <ul
+                        v-else
+                        class="divide-y divide-slate-200 rounded-xl border border-slate-200 dark:divide-slate-700 dark:border-slate-700"
+                    >
+                        <li
+                            v-for="passkey in passkeys"
+                            :key="passkey.id"
+                            class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+                        >
                             <div class="flex items-start gap-3">
-                                <i class="mdi mdi-key-chain-variant mt-0.5 text-xl text-violet-600 dark:text-violet-400"></i>
+                                <i
+                                    class="mdi mdi-key-chain-variant mt-0.5 text-xl text-violet-600 dark:text-violet-400"
+                                ></i>
                                 <div>
-                                    <p class="font-medium text-gray-900 dark:text-white">{{ passkey.name }}</p>
-                                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                                        {{ __('Passkey added') }} {{ formatPasskeyDate(passkey.created_at) }}
-                                        <span v-if="passkey.last_used_at"> · {{ __('Last used') }} {{ formatPasskeyDate(passkey.last_used_at) }}</span>
+                                    <p
+                                        class="font-medium text-gray-900 dark:text-white"
+                                    >
+                                        {{ passkey.name }}
+                                    </p>
+                                    <p
+                                        class="mt-1 text-xs text-gray-500 dark:text-gray-400"
+                                    >
+                                        {{ __("Passkey added") }}
+                                        {{
+                                            formatPasskeyDate(
+                                                passkey.created_at,
+                                            )
+                                        }}
+                                        <span v-if="passkey.last_used_at">
+                                            · {{ __("Last used") }}
+                                            {{
+                                                formatPasskeyDate(
+                                                    passkey.last_used_at,
+                                                )
+                                            }}</span
+                                        >
                                     </p>
                                 </div>
                             </div>
-                            <button type="button" class="self-start rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 sm:self-auto" @click="deletePasskey(passkey)">
-                                <i class="mdi mdi-delete-outline mr-1"></i>{{ __('Remove') }}
+                            <button
+                                type="button"
+                                class="self-start rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 sm:self-auto"
+                                @click="deletePasskey(passkey)"
+                            >
+                                <i class="mdi mdi-delete-outline mr-1"></i
+                                >{{ __("Remove") }}
                             </button>
                         </li>
                     </ul>
                 </div>
             </section>
 
+            <!-- Connected Devices -->
+            <section
+                class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800"
+            >
+                <div
+                    class="border-b border-slate-200 px-6 py-5 dark:border-slate-700 sm:px-8"
+                >
+                    <div class="flex items-start gap-3">
+                        <span
+                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
+                        >
+                            <i class="mdi mdi-devices text-2xl"></i>
+                        </span>
+
+                        <div>
+                            <h2
+                                class="text-lg font-semibold text-gray-900 dark:text-white"
+                            >
+                                {{ __("Connected Devices") }}
+                            </h2>
+                            <p
+                                class="mt-1 text-sm text-gray-600 dark:text-gray-400"
+                            >
+                                {{
+                                    __(
+                                        "Manage devices and browser sessions connected to your account.",
+                                    )
+                                }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4 p-6 sm:p-8">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                            {{ __("Active sessions") }}
+                        </p>
+
+                        <span
+                            class="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
+                        >
+                            {{ devices.length }}
+                        </span>
+                    </div>
+
+                    <div
+                        v-if="!devices.length"
+                        class="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-gray-500 dark:border-slate-600 dark:text-gray-400"
+                    >
+                        <i class="mdi mdi-devices-off mb-2 block text-3xl"></i>
+                        {{ __("No connected devices found.") }}
+                    </div>
+
+                    <ul
+                        v-else
+                        class="divide-y divide-slate-200 rounded-xl border border-slate-200 dark:divide-slate-700 dark:border-slate-700"
+                    >
+                        <li
+                            v-for="device in devices"
+                            :key="device.id"
+                            class="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between"
+                        >
+                            <div class="flex min-w-0 items-start gap-3">
+                                <span
+                                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+                                >
+                                    <i
+                                        :class="deviceIcon(device.agent)"
+                                        class="text-2xl"
+                                    ></i>
+                                </span>
+
+                                <div class="min-w-0 flex-1">
+                                    <div
+                                        class="flex flex-wrap items-center gap-2"
+                                    >
+                                        <p
+                                            class="font-medium text-gray-900 dark:text-white"
+                                        >
+                                            {{ getDeviceName(device.agent) }}
+                                        </p>
+
+                                        <span
+                                            v-if="device.current"
+                                            class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
+                                        >
+                                            {{ __("This device") }}
+                                        </span>
+                                    </div>
+
+                                    <p
+                                        class="mt-1 break-all text-xs text-gray-500 dark:text-gray-400"
+                                    >
+                                        {{ device.agent }}
+                                    </p>
+
+                                    <div
+                                        class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-gray-500 dark:text-gray-400"
+                                    >
+                                        <span
+                                            class="inline-flex items-center gap-1"
+                                        >
+                                            <i
+                                                class="mdi mdi-ip-network-outline"
+                                            ></i>
+                                            {{ device.ip }}
+                                        </span>
+
+                                        <span
+                                            class="inline-flex items-center gap-1"
+                                        >
+                                            <i
+                                                class="mdi mdi-clock-outline"
+                                            ></i>
+                                            {{ __("Last active") }}:
+                                            {{ device.last_activity }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <v-session-delete
+                                v-if="!device.current"
+                                :item="device"
+                                @deleted="deleteSession"
+                            />
+                            <span
+                                v-if="device.current"
+                                class="shrink-0 text-xs font-medium text-emerald-600 dark:text-emerald-400 sm:text-right"
+                            >
+                                <i
+                                    class="mdi mdi-check-circle-outline mr-1"
+                                ></i>
+                                {{ __("Currently active") }}
+                            </span>
+                        </li>
+                    </ul>
+
+                    <p
+                        class="text-xs leading-relaxed text-gray-500 dark:text-gray-400"
+                    >
+                        {{
+                            __(
+                                "If you notice a device or session you do not recognize, consider signing out of that device and changing your password.",
+                            )
+                        }}
+                    </p>
+                </div>
+            </section>
+
             <!-- Confirm both enabling and disabling password login before persisting the choice. -->
-            <v-modal v-model="passkeyConfirmationOpen" :title="__('Confirm passkey sign-in change')">
+            <v-modal
+                v-model="passkeyConfirmationOpen"
+                :title="__('Confirm passkey sign-in change')"
+            >
                 <template #body>
                     <div class="space-y-5">
-                        <div class="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+                        <div
+                            class="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-300"
+                        >
                             <i class="mdi mdi-alert-outline mt-0.5 text-xl"></i>
                             <p class="text-sm">
-                                {{ pendingPasskeyOnlyLogin ? __('Password sign-in will be disabled for this account. Make sure you can access your registered passkey before continuing.') : __('Password sign-in will be enabled again for this account. Continue only if you want to allow password login.') }}
+                                {{
+                                    pendingPasskeyOnlyLogin
+                                        ? __(
+                                              "Password sign-in will be disabled for this account. Make sure you can access your registered passkey before continuing.",
+                                          )
+                                        : __(
+                                              "Password sign-in will be enabled again for this account. Continue only if you want to allow password login.",
+                                          )
+                                }}
                             </p>
                         </div>
                         <div class="flex justify-end gap-3">
-                            <v-button @click="cancelPasskeyOnlyLogin" :label="__('Cancel')" variant="secondary" :disabled="passkeyPreferenceLoading" />
-                            <v-button @click="confirmPasskeyOnlyLogin" :label="pendingPasskeyOnlyLogin ? __('Disable password sign-in') : __('Enable password sign-in')" :variant="pendingPasskeyOnlyLogin ? 'warning' : 'primary'" :loading="passkeyPreferenceLoading" />
+                            <v-button
+                                @click="cancelPasskeyOnlyLogin"
+                                :label="__('Cancel')"
+                                variant="secondary"
+                                :disabled="passkeyPreferenceLoading"
+                            />
+                            <v-button
+                                @click="confirmPasskeyOnlyLogin"
+                                :label="
+                                    pendingPasskeyOnlyLogin
+                                        ? __('Disable password sign-in')
+                                        : __('Enable password sign-in')
+                                "
+                                :variant="
+                                    pendingPasskeyOnlyLogin
+                                        ? 'warning'
+                                        : 'primary'
+                                "
+                                :loading="passkeyPreferenceLoading"
+                            />
                         </div>
                     </div>
                 </template>
@@ -610,6 +880,7 @@ import VButton from "@/components/VButton.vue";
 import VInput from "@/components/VInput.vue";
 import VModal from "@/components/VModal.vue";
 import { Passkeys } from "@laravel/passkeys";
+import VSessionDelete from "./DeleteSession.vue";
 
 const page = usePage();
 const user = ref({});
@@ -620,9 +891,10 @@ const passkeyPreferenceLoading = ref(false);
 const passkeyConfirmationOpen = ref(false);
 const pendingPasskeyOnlyLogin = ref(false);
 const passkeyLoading = ref(false);
-const newPasskeyName = ref('');
-const passkeyMessage = ref('');
-const passkeyMessageType = ref('success');
+const newPasskeyName = ref("");
+const passkeyMessage = ref("");
+const passkeyMessageType = ref("success");
+const devices = ref(page.props.devices?.data ?? []);
 
 // UI state
 const loading = ref(false);
@@ -660,8 +932,10 @@ onMounted(() => {
 });
 
 const formatPasskeyDate = (date) => {
-    if (!date) return '';
-    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(date));
+    if (!date) return "";
+    return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
+        new Date(date),
+    );
 };
 
 const registerPasskey = async () => {
@@ -669,13 +943,15 @@ const registerPasskey = async () => {
     if (!name || passkeyLoading.value) return;
 
     if (!Passkeys.isSupported()) {
-        passkeyMessage.value = __('Passkeys are not supported by this browser.');
-        passkeyMessageType.value = 'error';
+        passkeyMessage.value = __(
+            "Passkeys are not supported by this browser.",
+        );
+        passkeyMessageType.value = "error";
         return;
     }
 
     passkeyLoading.value = true;
-    passkeyMessage.value = '';
+    passkeyMessage.value = "";
     try {
         const response = await Passkeys.register({
             name,
@@ -693,34 +969,74 @@ const registerPasskey = async () => {
             created_at: new Date().toISOString(),
             last_used_at: null,
         });
-        newPasskeyName.value = '';
-        passkeyMessage.value = __('Passkey registered successfully.');
-        passkeyMessageType.value = 'success';
+        newPasskeyName.value = "";
+        passkeyMessage.value = __("Passkey registered successfully.");
+        passkeyMessageType.value = "success";
     } catch (error) {
-        passkeyMessage.value = error.response?.data?.message || error.message || __('Passkey registration failed.');
-        passkeyMessageType.value = 'error';
+        passkeyMessage.value =
+            error.response?.data?.message ||
+            error.message ||
+            __("Passkey registration failed.");
+        passkeyMessageType.value = "error";
     } finally {
         passkeyLoading.value = false;
     }
 };
 
+const getDeviceName = (agent = "") => {
+    if (/Firefox/i.test(agent)) return "Firefox";
+    if (/Edg/i.test(agent)) return "Microsoft Edge";
+    if (/Chrome/i.test(agent)) return "Google Chrome";
+    if (/Safari/i.test(agent)) return "Safari";
+    if (/Opera|OPR/i.test(agent)) return "Opera";
+
+    return __("Unknown browser");
+};
+
+const deviceIcon = (agent = "") => {
+    if (/Mobile|Android|iPhone|iPad/i.test(agent)) {
+        return "mdi mdi-cellphone";
+    }
+
+    if (/Windows|Macintosh|Linux|X11/i.test(agent)) {
+        return "mdi mdi-laptop";
+    }
+
+    return "mdi mdi-devices";
+};
+
+const deleteSession = (item) => {
+    devices.value = devices.value.filter((device) => device.id !== item.id);
+};
+
 const deletePasskey = async (passkey) => {
-    if (passkeyLoading.value || !window.confirm(__('Are you sure you want to remove this passkey?'))) return;
+    if (
+        passkeyLoading.value ||
+        !window.confirm(__("Are you sure you want to remove this passkey?"))
+    )
+        return;
 
     passkeyLoading.value = true;
-    passkeyMessage.value = '';
+    passkeyMessage.value = "";
     try {
-        const url = page.props.passkeyRoutes.destroy.replace('__passkey__', passkey.id);
+        const url = page.props.passkeyRoutes.destroy.replace(
+            "__passkey__",
+            passkey.id,
+        );
         await window.$server.delete(url);
-        passkeys.value = passkeys.value.filter((item) => item.id !== passkey.id);
+        passkeys.value = passkeys.value.filter(
+            (item) => item.id !== passkey.id,
+        );
         if (!passkeys.value.length && passkeyOnlyLogin.value) {
             passkeyOnlyLogin.value = false;
         }
-        passkeyMessage.value = __('Passkey removed.');
-        passkeyMessageType.value = 'success';
+        passkeyMessage.value = __("Passkey removed.");
+        passkeyMessageType.value = "success";
     } catch (error) {
-        passkeyMessage.value = error.response?.data?.message || __('Unable to remove this passkey.');
-        passkeyMessageType.value = 'error';
+        passkeyMessage.value =
+            error.response?.data?.message ||
+            __("Unable to remove this passkey.");
+        passkeyMessageType.value = "error";
     } finally {
         passkeyLoading.value = false;
     }
@@ -729,12 +1045,17 @@ const deletePasskey = async (passkey) => {
 const updatePasskeyOnlyLoginValue = async (enabled) => {
     passkeyPreferenceLoading.value = true;
     try {
-        const response = await window.$server.put('/auth/user/passkey-only-login', { enabled });
+        const response = await window.$server.put(
+            "/auth/user/passkey-only-login",
+            { enabled },
+        );
         passkeyOnlyLogin.value = Boolean(response.data.enabled);
     } catch (error) {
         passkeyOnlyLogin.value = !enabled;
-        passkeyMessage.value = error.response?.data?.message || __('Unable to update passkey sign-in preference.');
-        passkeyMessageType.value = 'error';
+        passkeyMessage.value =
+            error.response?.data?.message ||
+            __("Unable to update passkey sign-in preference.");
+        passkeyMessageType.value = "error";
         throw error;
     } finally {
         passkeyPreferenceLoading.value = false;
@@ -745,7 +1066,7 @@ const updatePasskeyOnlyLogin = async () => {
     // Keep the checkbox on its persisted value while the requested change awaits confirmation.
     // Restore the controlled checkbox immediately; the modal action will commit it.
     const checkbox = document.activeElement;
-    if (checkbox instanceof HTMLInputElement && checkbox.type === 'checkbox') {
+    if (checkbox instanceof HTMLInputElement && checkbox.type === "checkbox") {
         checkbox.checked = passkeyOnlyLogin.value;
     }
     pendingPasskeyOnlyLogin.value = !passkeyOnlyLogin.value;
